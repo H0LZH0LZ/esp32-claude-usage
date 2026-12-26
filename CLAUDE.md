@@ -87,6 +87,7 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 - Abschnitte in fester Reihenfolge und nummeriert, wie in `esp32-retro-clock`. Das Display steht ganz oben, die Version als Schild neben dem Titel.
 - **Links & Dokumente** in fester Reihenfolge: Demo, GitHub, Schnellstart (PDF), „Installieren“ (Im Browser, Arduino IDE, PlatformIO), „Vorbilder und Quellen“. Die Demo steht nur dort als Kachel, kein eigener Knopf.
 - **Schnellstart:** zweiseitige PDFs in Deutsch und Englisch, Schrift Raleway, als Kachel nach GitHub verlinkt. Vorlage: `docs/schnellstart/` und `tools/make_schnellstart.js` in `esp32-retro-clock`.
+- **Querformat ist Standard** (Wunsch des Nutzers): Grundeinstellung, Demo, Bilder und Anleitungen zeigen das Display quer, USB-Buchse rechts, KEY oben, BOOT unten.
 - **Drei Lademöglichkeiten** immer anbieten, in README und Projektseite: im Browser, Arduino IDE, PlatformIO.
 - Das ZIP für die Arduino IDE baut `tools/make_arduino.py` (Vorlage in `esp32-retro-clock`, dort auch der Prüflauf `arduino` in `pages.yml`). Der Code muss mit Arduino-Core 3.3.x **und** mit dem Core von PlatformIO laufen.
 - Am Ende von „Bedienung“ eine Tabelle „Alle Einstellungen im Überblick“ mit Bedeutung und Standardwert.
