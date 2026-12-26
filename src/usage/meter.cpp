@@ -12,7 +12,7 @@ const Rgb BG = {6, 6, 8}, CARD_T = {22, 19, 18}, CARD_B = {14, 12, 12}, LINE = {
 // Orange als einzige Akzentfarbe, Text weiß oder grau
 const Rgb TEXT = {240, 240, 245}, MUTE = {150, 150, 162}, ACC = {255, 140, 46}, TRACK = {44, 36, 33};
 const Rgb BAR_LOW = {255, 206, 150}, BAR_HIGH = {238, 98, 16};   // Balken: hell- bis dunkelorange
-const Rgb OK = MUTE, WARN = ACC, BAD = ACC;
+const Rgb WARN = ACC;
 constexpr float PULSE_FROM = 90;      // ab hier pulsiert der Balken
 constexpr uint32_t PULSE_MS = 2400;   // eine Periode, langsam
 

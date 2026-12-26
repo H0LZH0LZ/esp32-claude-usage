@@ -5,3 +5,4 @@ node_modules/
 tools/ewt-de/work/
 /site/
 src/webpage.h
+/build/
