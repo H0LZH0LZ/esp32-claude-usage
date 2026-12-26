@@ -22,7 +22,9 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
     sonst Pause 10 → 20 → 30 min. 401/403: „Token abgelehnt“, erst nach einer Stunde wieder.
   - Der Weg über die Statuszeile (`POST /update`, `pc/`) bleibt. Kommen Werte vom PC, fragt das Board 5 min nicht selbst.
 - `HermannBjorgvin/Clawdmeter` hat keine Lizenz und enthält fremde Schriften und Figuren: nur als Ideengeber nennen, keinen Code übernehmen.
-- Akzentfarbe Violett (`#b29cff` dunkel, `#5b3fc4` hell), kein Logo von Claude oder Anthropic, Hinweis „kein Produkt von Anthropic“.
+- Farben nach Wunsch des Nutzers (2026-12-26), Vorbild codeMeter: **Orange als einzige Akzentfarbe**, Text weiß oder grau, schwarzer Grund,
+  Karten mit dünnem orangem Rand. Balken von hell- nach dunkelorange je nach Verbrauch, ab 90 % pulsieren sie langsam (2,4 s).
+  Webseiten: `--acc` `#ff8c2e` dunkel, `#b4530a` hell. Kein Logo von Claude oder Anthropic, Hinweis „kein Produkt von Anthropic“.
 
 ### Aufbau
 | Pfad | Inhalt |

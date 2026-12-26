@@ -2,7 +2,7 @@
 """Baut aus web/ alles, was der Browser bekommt:
 
   gen_pages.py device                  src/webpage.h: Einstellungsseite (gzip) und Schrift für die Firmware
-  gen_pages.py site <ordner> <wasm>    Projektseite und Demo; clock.js enthält die Uhr als WebAssembly
+  gen_pages.py site <ordner> <wasm>    Projektseite und Demo; usage.js enthält die Anzeige als WebAssembly
 
 Den ersten Aufruf macht PlatformIO selbst (tools/pio_page.py), den zweiten tools/build_web.sh.
 """
@@ -16,8 +16,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 NOTE = "ERZEUGT von tools/gen_pages.py, nicht von Hand ändern."
-DEMO = '''<div class="demo"><span data-i="demo"><b>Demo:</b> Das ist die Seite, die dein Board ausliefert. Die Uhr läuft mit dem Code der Firmware, alles andere ist simuliert.</span>
-<button type="button" id="jumpBtn"></button></div>'''
+DEMO = '''<div class="demo"><span data-i="demo"><b>Demo:</b> Das ist die Seite, die dein Board ausliefert. Das Display läuft mit dem Code der Firmware, alle Werte sind erfunden.</span>
+<label for="sceneSel" data-i="scene">Beispiel</label><select id="sceneSel"></select></div>'''
 
 
 def read(p):
@@ -31,7 +31,7 @@ def c_array(name, data):
 
 def device():
     page = read("web/index.html")
-    for mark in ("<script>/*CLOCK*/</script>\n", "<script>/*MOCK*/</script>\n"):
+    for mark in ("<script>/*VIEW*/</script>\n", "<script>/*MOCK*/</script>\n"):
         assert mark in page
         page = page.replace(mark, "")
     page = re.sub(r"<!--.*?-->\n?", "", page, flags=re.S)
@@ -47,15 +47,15 @@ def device():
 def site(out, wasm):
     out = Path(out)
     (out / "demo").mkdir(parents=True, exist_ok=True)
-    clock = f"/* {NOTE} */\nwindow.CLOCK_WASM='{base64.b64encode(Path(wasm).read_bytes()).decode()}';\n" + read("web/clock-view.js")
-    (out / "clock.js").write_text(clock, encoding="utf-8")
+    view = f"/* {NOTE} */\nwindow.USAGE_WASM='{base64.b64encode(Path(wasm).read_bytes()).decode()}';\n" + read("web/usage-view.js")
+    (out / "usage.js").write_text(view, encoding="utf-8")
     # Versionskennung, damit Browser nach einer Änderung nicht die alte Datei benutzen
-    tag = hashlib.sha256(clock.encode()).hexdigest()[:8]
-    (out / "index.html").write_text(read("web/project.html").replace("clock.js", f"clock.js?v={tag}"), encoding="utf-8")
+    tag = hashlib.sha256(view.encode()).hexdigest()[:8]
+    (out / "index.html").write_text(read("web/project.html").replace("usage.js", f"usage.js?v={tag}"), encoding="utf-8")
     page = read("web/index.html")
-    page = page.replace("<script>/*CLOCK*/</script>", f'<script src="../clock.js?v={tag}"></script>')
+    page = page.replace("<script>/*VIEW*/</script>", f'<script src="../usage.js?v={tag}"></script>')
     page = page.replace("/*MOCK*/", read("web/mock-api.js")).replace("<!--DEMO-->", DEMO)
-    (out / "demo/index.html").write_text(page.replace("<title>Retro-Uhr</title>", "<title>Retro-Uhr – Demo</title>"), encoding="utf-8")
+    (out / "demo/index.html").write_text(page.replace("<title>Claude-Nutzung</title>", "<title>Claude-Nutzung – Demo</title>"), encoding="utf-8")
     shutil.copy(ROOT / "web/font.woff2", out / "demo/font.woff2")
     shutil.copytree(ROOT / "web/ewt", out / "ewt", dirs_exist_ok=True)
     shutil.copytree(ROOT / "docs/img", out / "img", dirs_exist_ok=True)

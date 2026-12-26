@@ -9,7 +9,7 @@ int main(int argc, char** argv) {
   static cu::Meter m;
   static uint16_t frame[cu::W * cu::H];
   const int64_t unix = 1798711200 + 23 * 60;   // Donnerstag, 31.12.2026 11:23 MEZ
-  const uint32_t now = 10000000;
+  const uint32_t now = 9998400;              // Vielfaches der Pulsperiode: Balken bei voller Helligkeit
   m.set.set(cu::P_LANG, atoi(argv[2]));
   m.set.set(cu::P_REMAIN, atoi(argv[3]));
   m.setTime(unix, 3600, true);

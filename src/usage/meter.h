@@ -75,7 +75,8 @@ public:
 
 private:
   void drawUsage(Canvas& c, uint32_t now) const;
-  void drawCard(Canvas& c, int y, const char* title, const Window& w, bool old) const;
+  void drawCard(Canvas& c, int y, const char* title, const Window& w, bool old, uint32_t now) const;
+  bool pulsing(uint32_t now) const;   // ein Balken ist fast voll und pulsiert
   void drawCenter(Canvas& c, const char* const* lines, int n) const;
   void drawInfo(Canvas& c) const;
   void drawToast(Canvas& c) const;

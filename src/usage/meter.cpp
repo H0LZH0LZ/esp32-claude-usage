@@ -1,4 +1,6 @@
 #include "meter.h"
+#include <initializer_list>
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 #include "fonts.h"
@@ -6,16 +8,22 @@
 namespace cu {
 namespace {
 
-const Rgb BG = {14, 14, 18}, CARD_T = {36, 36, 43}, CARD_B = {27, 27, 32}, LINE = {58, 58, 68};
-const Rgb TEXT = {240, 240, 245}, MUTE = {150, 150, 162}, ACC = {178, 156, 255};
-const Rgb OK = {96, 204, 112}, WARN = {244, 172, 62}, BAD = {238, 88, 78}, TRACK = {52, 52, 60};
+const Rgb BG = {6, 6, 8}, CARD_T = {22, 19, 18}, CARD_B = {14, 12, 12}, LINE = {150, 80, 34};   // Karten mit dünnem orangem Rand
+// Orange als einzige Akzentfarbe, Text weiß oder grau
+const Rgb TEXT = {240, 240, 245}, MUTE = {150, 150, 162}, ACC = {255, 140, 46}, TRACK = {44, 36, 33};
+const Rgb BAR_LOW = {255, 206, 150}, BAR_HIGH = {238, 98, 16};   // Balken: hell- bis dunkelorange
+const Rgb OK = MUTE, WARN = ACC, BAD = ACC;
+constexpr float PULSE_FROM = 90;      // ab hier pulsiert der Balken
+constexpr uint32_t PULSE_MS = 2400;   // eine Periode, langsam
 
 constexpr uint32_t TOAST_MS = 1400, INFO_MS = 30000;
 constexpr int BRIGHT_STEPS[] = {5, 10, 25, 50, 75, 100};
 
 const char* const DAYS[2][7] = {{"Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"}, {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}};
 
-Rgb levelColor(float used) { return used < 60 ? OK : used < 85 ? WARN : BAD; }
+Rgb levelColor(float used) { return mix(BAR_LOW, BAR_HIGH, used < 0 ? 0 : used > 100 ? 1 : used / 100); }
+// Helligkeit beim Pulsieren: 0,55 bis 1, weich
+float pulse(uint32_t now) { return 0.775f + 0.225f * cosf(float(now % PULSE_MS) * 6.2831853f / PULSE_MS); }
 
 // Oberkante der Großbuchstaben bzw. Ziffern statt Oberkante der Zeile: so stehen Schriften verschiedener Größe bündig
 int capOffset(const Font& f) {
@@ -189,8 +197,21 @@ void Meter::text(uint32_t now, char* out, size_t size) const {
   }
   char f[48];
   if (fetchProblem(f, sizeof(f))) add(p, end, "%s|", f);
+  // Pulsieren: Phase in 20 Stufen, damit neu gezeichnet wird
+  if (pulsing(now)) {
+    char ph[8];
+    snprintf(ph, sizeof(ph), "p%u|", unsigned(now % PULSE_MS * 20 / PULSE_MS));
+    add(p, end, "%s", ph);
+  }
   snprintf(b, sizeof(b), "f%d|lang%d", int(fetch_), set[P_LANG]);
   add(p, end, "%s", b);
+}
+
+bool Meter::pulsing(uint32_t now) const {
+  if (infoOn_ || screen() != Screen::Usage || stale(now)) return false;
+  for (const Window* w : {&data_.session, &data_.week})
+    if (w->valid && shownUsed(*w) >= PULSE_FROM && !(w->resets && timeValid_ && unix_ >= w->resets)) return true;
+  return false;
 }
 
 bool Meter::render(uint16_t* frame, uint32_t now) {
@@ -252,8 +273,12 @@ bool Meter::render(uint16_t* frame, uint32_t now) {
 
 void Meter::header(Canvas& c) const {
   capText(c, FONT_M, 8, 5, en() ? "Claude usage" : "Claude-Nutzung", ACC);
-  c.disc(W - 9, 11.5f, 3.5f, net_.online ? OK : net_.ap ? WARN : BAD);
-  int right = W - 18;
+  // WLAN-Striche: orange verbunden, grau ohne Verbindung
+  for (int i = 0; i < 4; i++) {
+    const float h = 4.f + 3 * i;
+    c.roundRect(float(W - 26 + 5 * i), 18 - h, 3, h, 1, net_.online ? ACC : TRACK, net_.online ? ACC : TRACK);
+  }
+  int right = W - 34;
   if (timeValid_) {
     int wd, h, m, yd;
     localParts(unix_, offset_, wd, h, m, yd);
@@ -265,12 +290,12 @@ void Meter::header(Canvas& c) const {
   if (screen() == Screen::Usage && data_.example) {
     const char* s = en() ? "EXAMPLE" : "BEISPIEL";
     const int w = c.textWidth(FONT_S, s) + 12;
-    c.roundRect(float(right - w), 3, float(w), 17, 4, WARN, WARN);
+    c.roundRect(float(right - w), 3, float(w), 17, 4, ACC, ACC);
     capText(c, FONT_S, right - w + 6, 7, s, BG);
   }
 }
 
-void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool old) const {
+void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool old, uint32_t now) const {
   const bool e = en();
   c.roundRect(4, float(y), W - 8, 62, 8, LINE, LINE);
   c.roundRect(5, float(y + 1), W - 10, 60, 7, CARD_T, CARD_B);
@@ -284,12 +309,13 @@ void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool 
   const bool past = w.resets && timeValid_ && unix_ >= w.resets;
   const float used = shownUsed(w);
   const bool remain = set[P_REMAIN];
-  const Rgb col = old ? MUTE : levelColor(used);
+  Rgb col = old ? MUTE : levelColor(used);
+  if (!old && !past && used >= PULSE_FROM) col = mix(BG, col, pulse(now));
   capRight(c, FONT_S, W - 14, y + 8, remain ? (e ? "remaining" : "übrig") : (e ? "used" : "verbraucht"), MUTE);
 
   char pct[8];
   snprintf(pct, sizeof(pct), "%d%%", int(remain ? 100 - used + .5f : used + .5f));
-  capText(c, FONT_BIG, 13, y + 22, pct, col);
+  capText(c, FONT_BIG, 13, y + 22, pct, old ? MUTE : ACC);
 
   // Balken zeigt immer den Verbrauch
   const float bx = 118, by = float(y + 25), bw = W - 14 - bx, bh = 10;
@@ -315,8 +341,8 @@ void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool 
 void Meter::drawUsage(Canvas& c, uint32_t now) const {
   const bool e = en(), old = stale(now);
   header(c);
-  drawCard(c, 24, e ? "SESSION · 5 hours" : "SESSION · 5 Stunden", data_.session, old);
-  drawCard(c, 89, e ? "WEEK · 7 days" : "WOCHE · 7 Tage", data_.week, old);
+  drawCard(c, 24, e ? "SESSION · 5 hours" : "SESSION · 5 Stunden", data_.session, old, now);
+  drawCard(c, 89, e ? "WEEK · 7 days" : "WOCHE · 7 Tage", data_.week, old, now);
 
   char b[32], age[48];
   Rgb ageCol = MUTE;
@@ -325,7 +351,7 @@ void Meter::drawUsage(Canvas& c, uint32_t now) const {
   else {
     formatAge(now - data_.at, e, b, sizeof(b));
     snprintf(age, sizeof(age), "%s%s", old ? (e ? "as of " : "Stand ") : "", b);
-    ageCol = old ? WARN : now - data_.at < 60000 ? OK : MUTE;
+    ageCol = old ? ACC : MUTE;
   }
   capRight(c, FONT_S, W - 8, 157, age, ageCol);
 
