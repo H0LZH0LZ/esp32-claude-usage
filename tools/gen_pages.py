@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baut aus web/ alles, was der Browser bekommt:
 
-  gen_pages.py device                  src/webpage.h: Einstellungsseite (gzip) und Schrift für die Firmware
+  gen_pages.py device                  src/webpage.h: Einstellungsseite (gzip), Schrift und Skripte aus pc/ für die Firmware
   gen_pages.py site <ordner> <wasm>    Projektseite und Demo; usage.js enthält die Anzeige als WebAssembly
 
 Den ersten Aufruf macht PlatformIO selbst (tools/pio_page.py), den zweiten tools/build_web.sh.
@@ -38,6 +38,10 @@ def device():
     gz = gzip.compress(page.encode(), 9, mtime=0)
     out = (f"// {NOTE}\n// Quelle: web/index.html; Schrift Raleway, SIL Open Font License (web/font-OFL.txt)\n"
            "#pragma once\n#include <Arduino.h>\n\n" + c_array("PAGE_GZ", gz) + c_array("FONT_WOFF2", (ROOT / "web/font.woff2").read_bytes()))
+    # Skripte für den PC, als Text mit Endnull; @@BOARD@@ ersetzt das Board beim Ausliefern durch seine Adresse
+    for name, src in (("PC_STATUSLINE_SH", "pc/statusline.sh"), ("PC_STATUSLINE_PS1", "pc/statusline.ps1"),
+                      ("PC_INSTALL_SH", "pc/install.sh"), ("PC_INSTALL_PS1", "pc/install.ps1")):
+        out += c_array(name, (ROOT / src).read_bytes().replace(b"\r\n", b"\n") + b"\0")
     target = ROOT / "src/webpage.h"
     if not target.exists() or target.read_text(encoding="utf-8") != out:      # sonst baut PlatformIO unnötig neu
         target.write_text(out, encoding="utf-8")

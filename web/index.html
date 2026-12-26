@@ -120,6 +120,7 @@ h2.coll[aria-expanded=false]+*{display:none}
 .keys button b{display:block;font-family:var(--mono);letter-spacing:.08em}.keys button span{display:block;font-size:13px;font-weight:400}
 .keys button.down{background:var(--acc);color:var(--accfg);border-color:transparent}
 .demo{max-width:520px;margin:12px auto 0;padding:10px 12px;border-left:3px solid var(--acc);border-radius:var(--rad);background:var(--card);font-size:14px}
+.pcman{margin-top:12px}.pcman summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--acc);font-weight:600}
 .demo button{margin-top:10px}.demo label{margin:10px 0 4px}
 input[type=time],.card select,.demo select{width:100%;min-height:44px;padding:8px 12px;font-size:17px;font-weight:400;border:1px solid var(--line);border-bottom-color:var(--mute);border-radius:var(--rad);background:var(--card2);color:var(--fg)}
 .seg.six{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.seg.six label{background:var(--card2);border:0!important}.seg.six input:checked+label{background:var(--acc)}
@@ -162,13 +163,21 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 
 <h2 id="s_pc" data-i="s_pc">PC verbinden</h2>
 <section class="card">
-<small class="first" data-i="h_pc1">Claude Code ruft bei jeder Antwort seine Statuszeile auf. Das Skript <code>statusline.sh</code> (Windows: <code>statusline.ps1</code>) aus dem Ordner <code>pc/</code> des Projekts zeigt sie wie gewohnt an und schickt die Werte an dieses Board. Dann kennt das Board auch Modell, Kontext und Kosten.</small>
+<small class="first" data-i="h_pc1">Claude Code ruft bei jeder Antwort seine Statuszeile auf. Ein Skript zeigt sie wie gewohnt an und schickt die Werte an dieses Board. Dann kennt das Board auch Modell, Kontext und Kosten. Einrichten mit einem Befehl:</small>
+<label data-i="pcA">macOS, Linux, Git Bash – im Terminal:</label>
+<pre class="code" id="pcSh"></pre>
+<label data-i="pcB">Windows – in PowerShell:</label>
+<pre class="code" id="pcPs"></pre>
+<small data-i="h_pc3">Das lädt die Statuszeile von diesem Board, trägt sie mit seiner Adresse in <code>~/.claude/settings.json</code> ein und sichert die alte Datei. Eine vorhandene Statuszeile läuft weiter. Wieder entfernen: denselben Befehl mit <code>bash -s -- --remove</code>, unter Windows vorher <code>$env:CLAUDE_USAGE_REMOVE=1</code>.</small>
+<details class="pcman"><summary data-i="pcMan">Lieber von Hand einrichten</summary>
 <label data-i="pc2">1. Skript speichern, z. B. als ~/.claude/statusline.sh</label>
+<pre class="code" id="pcGet"></pre>
 <label data-i="pc3">2. In ~/.claude/settings.json eintragen:</label>
 <pre class="code" id="pcJson"></pre>
-<label data-i="pc4">3. Adresse dieses Boards, falls .local nicht klappt:</label>
+<label data-i="pc4">3. Adresse dieses Boards, z. B. in ~/.bashrc:</label>
 <pre class="code" id="pcUrl"></pre>
-<small data-i="h_pc2">Hast du schon eine Statuszeile, trage ihren Befehl in <code>CLAUDE_USAGE_NEXT</code> ein; sie läuft dann unverändert weiter. Kommen Werte vom PC, fragt das Board 5 Minuten lang nicht selbst. Geschickt werden nur Modell, Kontext, Kosten und Limits (braucht <code>jq</code> oder <code>python3</code>).</small>
+</details>
+<small data-i="h_pc2">Von Hand: Eine vorhandene Statuszeile läuft weiter, wenn ihr Befehl in <code>CLAUDE_USAGE_NEXT</code> steht. Kommen Werte vom PC, fragt das Board 5 Minuten lang nicht selbst. Geschickt werden nur Modell, Kontext, Kosten und Limits (braucht <code>jq</code> oder <code>python3</code>).</small>
 </section>
 
 <h2 id="s_show" data-i="s_show">Anzeige</h2>
@@ -259,9 +268,11 @@ h_data:'The board asks Claude for the limits itself with a token, even while the
 tok:'Token',h_tok:'On the PC run <code>claude setup-token</code> in a terminal and paste the token (starts with <code>sk-ant-oat</code>) here; it lasts about a year. If it is rejected, the whole content of <code>~/.claude/.credentials.json</code> works too, but the token in it expires after a few hours. The token stays on the board, is never shown again and never written to the log.',
 fetch:'Fetch now',tokdel:'Delete token',h_fetch:'The board asks every 10 minutes, at most every 2 minutes. If the server asks for a pause, it keeps to it.',
 ex:'Test values',ex0:'Low',ex1:'Almost full',ex2:'Limit',h_ex:'The display marks them EXAMPLE until real values arrive.',
-h_pc1:'Claude Code runs its status line after every answer. The script <code>statusline.sh</code> (Windows: <code>statusline.ps1</code>) from the project\'s <code>pc/</code> folder shows it as usual and sends the values to this board. The board then also knows model, context and cost.',
-pc2:'1. Save the script, e.g. as ~/.claude/statusline.sh',pc3:'2. Add to ~/.claude/settings.json:',pc4:'3. Address of this board, if .local does not work:',
-h_pc2:'Already have a status line? Put its command in <code>CLAUDE_USAGE_NEXT</code>; it keeps working unchanged. While values come from the PC, the board does not ask by itself for 5 minutes. Only model, context, cost and limits are sent (needs <code>jq</code> or <code>python3</code>).',
+h_pc1:'Claude Code runs its status line after every answer. A script shows it as usual and sends the values to this board. The board then also knows model, context and cost. Set it up with one command:',
+pcA:'macOS, Linux, Git Bash – in a terminal:',pcB:'Windows – in PowerShell:',
+h_pc3:'This loads the status line from this board, adds it with the board\'s address to <code>~/.claude/settings.json</code> and backs up the old file. An existing status line keeps working. To remove it: the same command with <code>bash -s -- --remove</code>, on Windows first <code>$env:CLAUDE_USAGE_REMOVE=1</code>.',
+pcMan:'Rather set it up by hand',pc2:'1. Save the script, e.g. as ~/.claude/statusline.sh',pc3:'2. Add to ~/.claude/settings.json:',pc4:'3. Address of this board, e.g. in ~/.bashrc:',
+h_pc2:'By hand: an existing status line keeps working if its command is in <code>CLAUDE_USAGE_NEXT</code>. While values come from the PC, the board does not ask by itself for 5 minutes. Only model, context, cost and limits are sent (needs <code>jq</code> or <code>python3</code>).',
 remain:'Show percent as',re0:'used',re1:'left',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'Only needed while the board has no time from the internet yet.',
@@ -382,9 +393,14 @@ $('tokDel').addEventListener('click',()=>{if(confirm(T('Token vom Board löschen
 $('fetchBtn').addEventListener('click',async()=>{let r=null;try{r=(await (await fetch('/api/fetch',{method:'POST'})).json()).r}catch(e){}
  if(!r)return lost();note(r==='ok',r==='ok'?T('Abfrage folgt gleich','Fetching shortly'):T('Erst ein Token speichern','Save a token first'));setTimeout(loadStatus,4000)});
 document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>call('/api/example',{kind:b.dataset.ex},T('Testwerte gezeigt','Test values shown'))));
-function pcText(){const h=cfg?cfg.host:'claude-usage';
+function pcText(){
+ // Adresse, unter der dieser Browser das Board erreicht; in der Demo der Name im Netz
+ const a=window.DEMO?(cfg?cfg.host:'claude-usage')+'.local':location.host;
+ $('pcSh').textContent='curl -fsSL http://'+a+'/install.sh | bash';
+ $('pcPs').textContent='irm http://'+a+'/install.ps1 | iex';
+ $('pcGet').textContent='curl -fsS http://'+a+'/pc/statusline.sh -o ~/.claude/statusline.sh';
  $('pcJson').textContent='{\n  "statusLine": {\n    "type": "command",\n    "command": "bash ~/.claude/statusline.sh"\n  }\n}';
- $('pcUrl').textContent='export CLAUDE_USAGE_URL=http://'+(st&&st.online?st.ip:h+'.local')+'/update'}
+ $('pcUrl').textContent='export CLAUDE_USAGE_URL=http://'+a+'/update'}
 $('defBtn').addEventListener('click',()=>{if(confirm(T('Alle Einstellungen auf Standard zurücksetzen? WLAN und Token bleiben gespeichert.','Reset all settings to defaults? Wi-Fi and token stay saved.')))call('/api/defaults',{},T('Zurückgesetzt ✓','Reset ✓'))});
 $('rstBtn').addEventListener('click',()=>call('/api/restart',{},T('Startet neu …','Restarting …')));
 $('facBtn').addEventListener('click',()=>{if(confirm(T('Wirklich alles löschen, auch WLAN und Token? Danach ist das Board nur noch über sein Setup-WLAN erreichbar.','Really delete everything, including Wi-Fi and token? The board can then only be reached through its setup Wi-Fi.')))call('/api/reset',{},T('Gelöscht, startet neu …','Deleted, restarting …'))});

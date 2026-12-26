@@ -60,7 +60,21 @@ Board not detected? Hold `BOOT`, press `RST`, release `BOOT` and try again.
 
 Claude Code runs its [status line](https://code.claude.com/docs/en/statusline) after every answer and passes it the values as JSON. The script shows it as usual and sends it to the board in the background (`POST /update`). The board then also knows model, context and cost.
 
-**macOS, Linux, Git Bash:** copy [`pc/statusline.sh`](pc/statusline.sh) to `~/.claude/statusline.sh` (needs `curl` and `jq` or `python3`) and add to `~/.claude/settings.json`:
+**Easiest with one command.** The board serves the script itself, with its address already filled in:
+
+```bash
+curl -fsSL http://claude-usage.local/install.sh | bash
+```
+
+On Windows in PowerShell:
+
+```powershell
+irm http://claude-usage.local/install.ps1 | iex
+```
+
+This puts the status line into `~/.claude/`, adds it to `~/.claude/settings.json` (backed up first as `settings.json.vor-claude-usage`) and keeps an existing status line running. To remove it: `… | bash -s -- --remove`, on Windows first `$env:CLAUDE_USAGE_REMOVE=1`. The settings page shows the commands with the right address. Starting automatically from the USB cable is not possible: Windows and macOS do not run anything from USB drives by themselves, for security.
+
+**By hand – macOS, Linux, Git Bash:** copy [`pc/statusline.sh`](pc/statusline.sh) to `~/.claude/statusline.sh` (needs `curl` and `jq` or `python3`) and add to `~/.claude/settings.json`:
 
 ```json
 {
@@ -68,7 +82,7 @@ Claude Code runs its [status line](https://code.claude.com/docs/en/statusline) a
 }
 ```
 
-**Windows (PowerShell):** copy [`pc/statusline.ps1`](pc/statusline.ps1) to `%USERPROFILE%\.claude\`, command `powershell -NoProfile -File C:\\Users\\<name>\\.claude\\statusline.ps1`.
+**By hand – Windows (PowerShell):** copy [`pc/statusline.ps1`](pc/statusline.ps1) to `%USERPROFILE%\.claude\`, command `powershell -NoProfile -File C:\\Users\\<name>\\.claude\\statusline.ps1`.
 
 - Address of the board if `.local` does not work: `CLAUDE_USAGE_URL=http://192.168.178.57/update` (a long press on `BOOT` shows the IP).
 - Already have a status line? Put its command in `CLAUDE_USAGE_NEXT`; it keeps running unchanged and the script only sends in addition.

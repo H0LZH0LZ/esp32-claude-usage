@@ -154,6 +154,26 @@ void sendStatus() {
   json(j + "]}");
 }
 
+// Adresse des Boards so, wie der PC es erreicht hat (Host der Anfrage), sonst die IP.
+// Nur harmlose Zeichen, denn sie landet in einem Skript, das der PC ausführt.
+String boardUrl() {
+  String h = server.hostHeader();
+  bool ok = h.length() > 0 && h.length() < 64;
+  for (size_t i = 0; ok && i < h.length(); i++) {
+    const char c = h[i];
+    ok = isalnum((unsigned char)c) || c == '.' || c == '-' || c == ':';
+  }
+  if (!ok) h = WiFi.localIP().toString();
+  return "http://" + h;
+}
+
+void sendScript(const uint8_t* text, bool withAddress) {
+  String s(reinterpret_cast<const char*>(text));
+  if (withAddress) s.replace("@@BOARD@@", boardUrl());
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "text/plain; charset=utf-8", s);
+}
+
 // POST /update: JSON der Statuszeile von Claude Code (oder die Antwort von /api/oauth/usage)
 void postUpdate() {
   const String& body = server.arg("plain");
@@ -230,6 +250,11 @@ void begin() {
     server.sendHeader("Cache-Control", "max-age=31536000");
     server.send_P(200, "font/woff2", reinterpret_cast<const char*>(FONT_WOFF2), FONT_WOFF2_LEN);
   });
+  // Skripte für den PC: curl -fsSL http://claude-usage.local/install.sh | bash
+  server.on("/install.sh", HTTP_GET, [] { sendScript(PC_INSTALL_SH, true); });
+  server.on("/install.ps1", HTTP_GET, [] { sendScript(PC_INSTALL_PS1, true); });
+  server.on("/pc/statusline.sh", HTTP_GET, [] { sendScript(PC_STATUSLINE_SH, false); });
+  server.on("/pc/statusline.ps1", HTTP_GET, [] { sendScript(PC_STATUSLINE_PS1, false); });
   server.on("/api/config", HTTP_GET, [] { sendConfig(); });
   server.on("/api/screen", HTTP_GET, sendScreen);
   server.on("/api/status", HTTP_GET, sendStatus);

@@ -12,6 +12,8 @@
 //   POST /api/time          t: Uhrzeit des Browsers in ms, force=1 auch bei bekannter Uhrzeit
 //   GET  /api/status        WLAN, Uhrzeit, Bildrate, Speicher, Alter der Werte, Zustand der eigenen Abfrage
 //   POST /update            JSON der Statuszeile von Claude Code (pc/statusline.sh), Antwort {"ok":true}
+//   GET  /install.sh, /install.ps1   Einrichtung der Statuszeile am PC, mit der Adresse des Boards eingesetzt
+//   GET  /pc/statusline.sh, /pc/statusline.ps1   die Statuszeile selbst (aus pc/)
 //   POST /api/token         token: Token oder Inhalt von .credentials.json, leer = löschen
 //   POST /api/fetch         eigene Abfrage bald ausführen
 //   POST /api/example       kind: 0 wenig, 1 fast voll, 2 Limit – Testwerte, als Beispiel gekennzeichnet

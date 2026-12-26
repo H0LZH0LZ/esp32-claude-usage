@@ -60,7 +60,21 @@ Board nicht erkannt? `BOOT` halten, `RST` drücken, `BOOT` loslassen und neu ver
 
 Claude Code ruft nach jeder Antwort seine [Statuszeile](https://code.claude.com/docs/en/statusline) auf und übergibt ihr die Werte als JSON. Das Skript zeigt sie wie gewohnt an und schickt sie im Hintergrund an das Board (`POST /update`). Dann kennt das Board auch Modell, Kontext und Kosten.
 
-**macOS, Linux, Git Bash:** [`pc/statusline.sh`](pc/statusline.sh) nach `~/.claude/statusline.sh` kopieren (braucht `curl` und `jq` oder `python3`) und in `~/.claude/settings.json` eintragen:
+**Am einfachsten mit einem Befehl.** Das Board liefert das Skript selbst aus, mit seiner Adresse schon eingetragen:
+
+```bash
+curl -fsSL http://claude-usage.local/install.sh | bash
+```
+
+Unter Windows in PowerShell:
+
+```powershell
+irm http://claude-usage.local/install.ps1 | iex
+```
+
+Das legt die Statuszeile in `~/.claude/` ab, trägt sie in `~/.claude/settings.json` ein (vorher gesichert als `settings.json.vor-claude-usage`) und lässt eine vorhandene Statuszeile weiterlaufen. Wieder entfernen: `… | bash -s -- --remove`, unter Windows vorher `$env:CLAUDE_USAGE_REMOVE=1`. Die Einstellungsseite zeigt die Befehle mit der richtigen Adresse. Ein automatischer Start vom USB-Kabel aus geht nicht: Windows und macOS führen von USB-Laufwerken aus Sicherheitsgründen nichts selbst aus.
+
+**Von Hand – macOS, Linux, Git Bash:** [`pc/statusline.sh`](pc/statusline.sh) nach `~/.claude/statusline.sh` kopieren (braucht `curl` und `jq` oder `python3`) und in `~/.claude/settings.json` eintragen:
 
 ```json
 {
@@ -68,7 +82,7 @@ Claude Code ruft nach jeder Antwort seine [Statuszeile](https://code.claude.com/
 }
 ```
 
-**Windows (PowerShell):** [`pc/statusline.ps1`](pc/statusline.ps1) nach `%USERPROFILE%\.claude\` kopieren, Befehl `powershell -NoProfile -File C:\\Users\\<Name>\\.claude\\statusline.ps1`.
+**Von Hand – Windows (PowerShell):** [`pc/statusline.ps1`](pc/statusline.ps1) nach `%USERPROFILE%\.claude\` kopieren, Befehl `powershell -NoProfile -File C:\\Users\\<Name>\\.claude\\statusline.ps1`.
 
 - Adresse des Boards, falls `.local` nicht klappt: `CLAUDE_USAGE_URL=http://192.168.178.57/update` (IP zeigt `BOOT` lang).
 - Schon eine Statuszeile? Ihren Befehl in `CLAUDE_USAGE_NEXT` eintragen, dann läuft sie unverändert weiter und das Skript schickt nur zusätzlich.
