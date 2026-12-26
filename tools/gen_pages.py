@@ -55,7 +55,7 @@ def site(out, wasm):
     page = read("web/index.html")
     page = page.replace("<script>/*VIEW*/</script>", f'<script src="../usage.js?v={tag}"></script>')
     page = page.replace("/*MOCK*/", read("web/mock-api.js")).replace("<!--DEMO-->", DEMO)
-    (out / "demo/index.html").write_text(page.replace("<title>Claude-Nutzung</title>", "<title>Claude-Nutzung – Demo</title>"), encoding="utf-8")
+    (out / "demo/index.html").write_text(page.replace("<title>Claude-Nutzung</title>", "<title>Claude-Nutzung – Demo</title>").replace("</head>", "<style>\n" + read("web/board.css") + "</style></head>", 1), encoding="utf-8")
     shutil.copy(ROOT / "web/font.woff2", out / "demo/font.woff2")
     shutil.copytree(ROOT / "web/ewt", out / "ewt", dirs_exist_ok=True)
     shutil.copytree(ROOT / "docs/img", out / "img", dirs_exist_ok=True)

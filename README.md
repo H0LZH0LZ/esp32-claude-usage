@@ -4,7 +4,7 @@
 
 Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stunden-Session und die Woche, in Prozent und mit Zeit bis zum Reset. Das Board holt die Werte selbst, auch wenn der PC aus ist.
 
-<img src="docs/img/claude-usage.gif" width="320" alt="Anzeige mit erfundenen Werten: wenig verbraucht, fast voll, Limit, alte Werte, übrig">
+<img src="docs/readme/claude-usage.gif" width="400" alt="Anzeige mit erfundenen Werten: wenig verbraucht, fast voll, Limit, alte Werte, übrig">
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de)** · **[Schnellstart (PDF)](docs/Schnellstart.pdf)**
 
@@ -25,16 +25,16 @@ Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stu
 <!-- Feste Spaltenbreite: In einer Markdown-Tabelle werden die Bilder am Handy verschieden groß -->
 <table>
 <tr>
-<td align="center" width="50%"><b>Wenig verbraucht</b><br><img src="docs/img/anzeige.png" width="320" alt="Wenig verbraucht"></td>
-<td align="center" width="50%"><b>Fast voll</b><br><img src="docs/img/fast-voll.png" width="320" alt="Fast voll"></td>
+<td align="center" width="50%"><b>Wenig verbraucht</b><br><img src="docs/readme/anzeige.png" width="400" alt="Wenig verbraucht"></td>
+<td align="center" width="50%"><b>Fast voll</b><br><img src="docs/readme/fast-voll.png" width="400" alt="Fast voll"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Limit erreicht (pulsiert)</b><br><img src="docs/img/limit.png" width="320" alt="Limit erreicht"></td>
-<td align="center" width="50%"><b>Alte Werte</b><br><img src="docs/img/alt.png" width="320" alt="Alte Werte"></td>
+<td align="center" width="50%"><b>Limit erreicht (pulsiert)</b><br><img src="docs/readme/limit.png" width="400" alt="Limit erreicht"></td>
+<td align="center" width="50%"><b>Alte Werte</b><br><img src="docs/readme/alt.png" width="400" alt="Alte Werte"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Übrig statt verbraucht</b><br><img src="docs/img/uebrig.png" width="320" alt="Übrig"></td>
-<td align="center" width="50%"><b>Token abgelaufen</b><br><img src="docs/img/token.png" width="320" alt="Token abgelaufen"></td>
+<td align="center" width="50%"><b>Übrig statt verbraucht</b><br><img src="docs/readme/uebrig.png" width="400" alt="Übrig"></td>
+<td align="center" width="50%"><b>Token abgelaufen</b><br><img src="docs/readme/token.png" width="400" alt="Token abgelaufen"></td>
 </tr>
 </table>
 

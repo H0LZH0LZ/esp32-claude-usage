@@ -4,7 +4,7 @@
 
 Shows the limits of your Claude plan on a **LILYGO T-Display-S3**: the 5-hour session and the week, in percent and with the time until the reset. The board fetches the values itself, even while the PC is off.
 
-<img src="docs/img/claude-usage.gif" width="320" alt="Display with made-up values: little used, almost full, limit, old values, left">
+<img src="docs/readme/claude-usage.gif" width="400" alt="Display with made-up values: little used, almost full, limit, old values, left">
 
 **[Project page with installation in the browser](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=en)** · **[Quick start (PDF)](docs/Quick-start.pdf)**
 
@@ -25,16 +25,16 @@ Shows the limits of your Claude plan on a **LILYGO T-Display-S3**: the 5-hour se
 <!-- Fixed column width: in a Markdown table the pictures end up different sizes on phones -->
 <table>
 <tr>
-<td align="center" width="50%"><b>Little used</b><br><img src="docs/img/display-en.png" width="320" alt="Little used"></td>
-<td align="center" width="50%"><b>Almost full</b><br><img src="docs/img/almost-full-en.png" width="320" alt="Almost full"></td>
+<td align="center" width="50%"><b>Little used</b><br><img src="docs/readme/display-en.png" width="400" alt="Little used"></td>
+<td align="center" width="50%"><b>Almost full</b><br><img src="docs/readme/almost-full-en.png" width="400" alt="Almost full"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Limit reached (pulsing)</b><br><img src="docs/img/limit-en.png" width="320" alt="Limit reached"></td>
-<td align="center" width="50%"><b>Old values</b><br><img src="docs/img/old-en.png" width="320" alt="Old values"></td>
+<td align="center" width="50%"><b>Limit reached (pulsing)</b><br><img src="docs/readme/limit-en.png" width="400" alt="Limit reached"></td>
+<td align="center" width="50%"><b>Old values</b><br><img src="docs/readme/old-en.png" width="400" alt="Old values"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Left instead of used</b><br><img src="docs/img/remaining-en.png" width="320" alt="Left"></td>
-<td align="center" width="50%"><b>Setting up Wi-Fi</b><br><img src="docs/img/setup-en.png" width="320" alt="Setting up Wi-Fi"></td>
+<td align="center" width="50%"><b>Left instead of used</b><br><img src="docs/readme/remaining-en.png" width="400" alt="Left"></td>
+<td align="center" width="50%"><b>Setting up Wi-Fi</b><br><img src="docs/readme/setup-en.png" width="400" alt="Setting up Wi-Fi"></td>
 </tr>
 </table>
 
