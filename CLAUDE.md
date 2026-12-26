@@ -29,7 +29,7 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 ### Aufbau
 | Pfad | Inhalt |
 |---|---|
-| `src/usage/` | Anzeige ohne Hardware: `meter.*` (Inhalt, Tasten), `canvas.*`, `fonts.h` (Barlow, aus `tools/make_font.py`), `settings.h`, `samples.*` (erfundene Werte) |
+| `src/usage/` | Anzeige ohne Hardware: `meter.*` (Inhalt, Tasten), `canvas.*`, `fonts.h` (Raleway wie die Webseiten, aus `tools/make_font.py`), `settings.h`, `samples.*` (erfundene Werte) |
 | `src/main.cpp`, `app.h` | Kern 1: Display, Tasten, Uhrzeit, Speichern. Gemeinsamer Zustand nur mit `app::Lock` |
 | `src/net.*`, `src/web.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` |
 | `src/fetch.*`, `src/feed.*` | eigene Abfrage mit Token; JSON von Statuszeile und Abfrage lesen |
