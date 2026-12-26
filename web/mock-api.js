@@ -21,6 +21,8 @@ window.DEMO = true;
     ['Alte Werte', 'Old values', 3, 1, -1], ['Token abgelaufen', 'Token expired', 4, 3, 401], ['Noch keine Werte', 'No values yet', 4, 0, 0],
     ['Kein WLAN', 'No Wi-Fi', 5, 0, 0]];
   var sel = document.getElementById('sceneSel');
+  // In der Übersicht aller Projekte (eingebettet) nur Beispiele mit aktuellen Werten, kein Grau und keine Fehler
+  var shown = window.top !== window.self ? 3 : SCENES.length;
   function play(i) {
     scene = i;
     var s = SCENES[i];
@@ -35,10 +37,10 @@ window.DEMO = true;
   window.demoText = function () {
     var en = document.documentElement.lang === 'en';
     view.ready.then(function () { view.set('lang', en ? 1 : 0); });   // Display in der Sprache der Seite
-    if (sel) { for (var i = 0; i < SCENES.length; i++) { sel.options[i].text = SCENES[i][en ? 1 : 0]; } }
+    if (sel) { for (var i = 0; i < sel.options.length; i++) { sel.options[i].text = SCENES[i][en ? 1 : 0]; } }
   };
   if (sel) {
-    sel.replaceChildren.apply(sel, SCENES.map(function (s, i) { return new Option(s[0], i); }));
+    sel.replaceChildren.apply(sel, SCENES.slice(0, shown).map(function (s, i) { return new Option(s[0], i); }));
     sel.addEventListener('change', function () { view.ready.then(function () { play(+sel.value); }); });
   }
 
