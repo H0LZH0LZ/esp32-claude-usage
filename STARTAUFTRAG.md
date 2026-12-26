@@ -17,7 +17,8 @@ Die **Statuszeile von Claude Code** auf dem PC liefert die Werte. Ein kleines Sk
 
 `Claude Code → Skript im Ordner pc/ → POST http://claude-usage.local/update → Display`
 
-- Das Board meldet sich **nie selbst bei Claude an** und bekommt kein Token. Übertragen werden nur die angezeigten Werte.
+- **Geändert am 2026-12-26 auf Wunsch des Nutzers:** Das Board kann die Limits auch selbst abfragen, mit einem Token aus der
+  Einstellungsseite. Es gilt, was dazu in `CLAUDE.md` steht. Der Weg über den PC bleibt die zweite Möglichkeit, dabei werden nur die angezeigten Werte übertragen.
 - Das Skript bremst Claude Code nicht: kurze Wartezeit, und wenn das Board aus ist, passiert einfach nichts.
 - Anleitung und Skript für Windows, macOS und Linux. Eine schon vorhandene Statuszeile muss weiter funktionieren.
 - Klar dazuschreiben, wann keine Werte kommen, zum Beispiel wenn Claude Code gerade nicht läuft. Aussagen dazu an der offiziellen Doku prüfen.
@@ -62,10 +63,10 @@ Das ist ein Vorschlag und darf angepasst werden. Setup-WLAN: `Claude-Usage`, Adr
 Adresse: `https://h0lzh0lz.github.io/esp32-claude-usage/`. Aufbau aus `web/project.html` der Retro-Uhr, eigene Akzentfarbe, hell und
 dunkel, Deutsch und Englisch. Oben das laufende Display, daneben die Version als Schild. Reihenfolge:
 
-1. **Projekt** und **Links & Dokumente** (ohne Nummer)
+1. **Projekt** und **Links & Dokumente** (ohne Nummer). Kacheln in dieser Reihenfolge: Demo, GitHub, Schnellstart (PDF), „Installieren“ (Im Browser, Arduino IDE, PlatformIO), „Vorbilder und Quellen“. Kein eigener Demo-Knopf an anderer Stelle
 2. **1 Überblick:** was angezeigt wird, was nicht
 3. **2 Hardware:** T-Display-S3, Pins, welche Versionen nicht passen
-4. **3 Installation:** erst Firmware im Browser aufspielen, dann WLAN, dann den PC verbinden
+4. **3 Installation:** die drei Wege Im Browser, Arduino IDE und PlatformIO, dann WLAN einrichten, dann Token eintragen oder den PC verbinden
 5. **4 Bedienung:** Tasten, Einstellungsseite, am Ende „Alle Einstellungen im Überblick“ mit Standardwerten
 6. **5 Technik:** Weg der Daten, Schnittstelle `/update` mit Beispiel, Datenschutz
 7. **6 Fehlersuche:** keine Daten, alte Werte, `.local` geht nicht, Board nicht gefunden
@@ -78,9 +79,21 @@ auch nicht als Symbol der Seite.
 Unter `/demo/`: die echte Einstellungsseite mit simuliertem Display und den Tasten BOOT und KEY. Es laufen **nur erfundene Werte**,
 das steht auch dort. Zum Umschalten: wenig verbraucht, fast voll, Limit erreicht, alte Werte, noch keine Daten, kein WLAN.
 
+## Drei Lademöglichkeiten
+1. **Im Browser** über die Projektseite
+2. **Arduino IDE:** ein ZIP zum Herunterladen, gebaut von `tools/make_arduino.py` aus der Retro-Uhr (Name, Quellordner und Bibliotheken oben anpassen). GitHub Actions entpackt und übersetzt es bei jedem Push, siehe Lauf `arduino` in deren `pages.yml`
+3. **PlatformIO:** `pio run -t upload`
+
+Der Code muss dafür mit Arduino-Core 2.0.17 (PlatformIO) **und** 3.3.x (Arduino IDE) laufen. Unterschiede gab es bisher bei der
+Zeitabfrage (`esp_sntp_…`) und bei Zertifikaten.
+
 ## READMEs
 `README.md` und `README.en.md`, gegenseitig verlinkt, ausführlich und in der Reihenfolge aus `CLAUDE.md`. Zusätzlich ein eigener
 Abschnitt „PC verbinden“ direkt nach der Installation. Bilder entstehen aus dem echten Zeichencode, alle 320 Pixel breit.
+
+## Schnellstart als PDF
+Zwei Seiten A4 je Sprache, `docs/Schnellstart.pdf` und `docs/Quick-start.pdf`, nach der Vorlage der Retro-Uhr (`docs/schnellstart/`,
+`tools/make_schnellstart.js`). Vorne Tasten und vier Schritte bis zur ersten Anzeige, hinten PC verbinden, Einstellungen und Hilfe.
 
 ## Veröffentlichen
 - GitHub Pages ist laut Nutzer schon auf „GitHub Actions“ gestellt. Solange der Ablauf `pages.yml` fehlt, zeigt die Adresse 404.

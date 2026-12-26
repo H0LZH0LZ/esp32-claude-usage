@@ -85,6 +85,10 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 ### Projektseite (GitHub Pages)
 - Adresse `https://h0lzh0lz.github.io/<repository>/`, gleicher Aufbau und gleiches Aussehen wie meine anderen Projektseiten (Code aus `esp32-retro-clock`, `web/project.html`): Kopfleiste, Seitenmenü mit Sprache und Darstellung, aufklappbare Abschnitte, Kacheln, hell/dunkel/automatisch, Schrift Raleway.
 - Abschnitte in fester Reihenfolge und nummeriert, wie in `esp32-retro-clock`. Das Display steht ganz oben, die Version als Schild neben dem Titel.
+- **Links & Dokumente** in fester Reihenfolge: Demo, GitHub, Schnellstart (PDF), „Installieren“ (Im Browser, Arduino IDE, PlatformIO), „Vorbilder und Quellen“. Die Demo steht nur dort als Kachel, kein eigener Knopf.
+- **Schnellstart:** zweiseitige PDFs in Deutsch und Englisch, Schrift Raleway, als Kachel nach GitHub verlinkt. Vorlage: `docs/schnellstart/` und `tools/make_schnellstart.js` in `esp32-retro-clock`.
+- **Drei Lademöglichkeiten** immer anbieten, in README und Projektseite: im Browser, Arduino IDE, PlatformIO.
+- Das ZIP für die Arduino IDE baut `tools/make_arduino.py` (Vorlage in `esp32-retro-clock`, dort auch der Prüflauf `arduino` in `pages.yml`). Der Code muss mit Arduino-Core 3.3.x **und** mit dem Core von PlatformIO laufen.
 - Am Ende von „Bedienung“ eine Tabelle „Alle Einstellungen im Überblick“ mit Bedeutung und Standardwert.
 - Keine Abrufe von fremden Servern: Schrift und ESP Web Tools (`web/ewt/`) liegen im Repository.
 - **Installation im Browser** mit ESP Web Tools. Bootloader, Partitionen, boot_app0 und Firmware getrennt schreiben (0x0, 0x8000, 0xE000, 0x10000), damit gespeicherte Einstellungen bei einem Update erhalten bleiben.
