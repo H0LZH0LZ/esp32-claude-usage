@@ -2,6 +2,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <string>
 #include "../src/feed.h"
 
 static int fails = 0;
@@ -50,6 +51,24 @@ int main() {
   cu::Data e;
   CHECK(!parse("kein json", none, e));
   CHECK(!parse(R"({"foo":1})", none, e));
+
+  // Token aus dem Eingabefeld (erfundene Werte)
+  using TR = feed::TokenResult;
+  const char* T = "sk-ant-oat01-ERFUNDEN-abcdefghijklmnopqrstuvwxyz";
+  String tok; int64_t exp = 1;
+  CHECK(feed::token(T, tok, exp) == TR::Ok && !strcmp(tok.c_str(), T) && exp == 0);
+  CHECK(feed::token((std::string("  Bearer ") + T + "\n").c_str(), tok, exp) == TR::Ok && !strcmp(tok.c_str(), T));
+  CHECK(feed::token((std::string("export CLAUDE_CODE_OAUTH_TOKEN=\"") + T + "\"").c_str(), tok, exp) == TR::Ok && !strcmp(tok.c_str(), T));
+  CHECK(feed::token((std::string("'") + T + "'").c_str(), tok, exp) == TR::Ok && !strcmp(tok.c_str(), T));
+  CHECK(feed::token((std::string(R"({"claudeAiOauth":{"accessToken":")") + T +
+        R"(","refreshToken":"sk-ant-ort01-ERFUNDEN","expiresAt":1798714800000}})").c_str(), tok, exp) == TR::Ok);
+  CHECK(!strcmp(tok.c_str(), T) && exp == 1798714800);             // Refresh-Token bleibt liegen
+  CHECK(feed::token("sk-ant-ort01-ERFUNDEN-abcdefghijklmnopqrstuvwxyz", tok, exp) == TR::Refresh);
+  CHECK(feed::token("sk-ant-api03-ERFUNDEN-abcdefghijklmnopqrstuvwxyz", tok, exp) == TR::ApiKey);
+  CHECK(feed::token("zu kurz", tok, exp) == TR::Invalid);
+  CHECK(feed::token("sk-ant-oat01-mit leerzeichen-abcdefghijklmnop", tok, exp) == TR::Invalid);
+  CHECK(feed::token("{kaputt", tok, exp) == TR::Invalid);
+  CHECK(feed::token(R"({"claudeAiOauth":{}})", tok, exp) == TR::Invalid);
 
   if (fails) { printf("%d Fehler\n", fails); return 1; }
   printf("Lesen der Werte: alle Tests bestanden\n");

@@ -9,6 +9,7 @@ class String {
   String(const char* s = "") : s_(s) {}
   String operator+(const char* o) const { return String((s_ + o).c_str()); }
   const char* c_str() const { return s_.c_str(); }
+  size_t length() const { return s_.size(); }
  private:
   std::string s_;
 };

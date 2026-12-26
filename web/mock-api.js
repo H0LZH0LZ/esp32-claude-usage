@@ -59,7 +59,10 @@ window.DEMO = true;
     if (path === '/api/reset' || path === '/api/restart') { t0 = Date.now(); note('Claude-Nutzungsanzeige Demo'); return { r: 'ok' }; }
     // Das Token selbst bleibt auch in der Demo nur ein Merker: es wird nirgends abgelegt
     if (path === '/api/token') {
-      token = d.get('token') ? 1 : 0;
+      const t = (d.get('token') || '').trim();
+      if (/sk-ant-ort/.test(t) && !/accessToken/.test(t)) { return { r: 'refresh' }; }
+      if (/^sk-ant-api/.test(t)) { return { r: 'apikey' }; }
+      token = t ? 1 : 0;
       note(token ? 'Neues Token gespeichert' : 'Token gelöscht');
       if (token) { play(0); fcode = 200; fetchAt = Date.now(); } else { view.fetchState(0); }
       return { r: 'ok' };

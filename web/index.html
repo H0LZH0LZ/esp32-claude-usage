@@ -385,9 +385,11 @@ TIMES.forEach(k=>$(k).addEventListener('change',()=>{const m=/^(\d+):(\d+)/.exec
 async function call(u,d,ok){try{const r=await fetch(u,{method:'POST',body:new URLSearchParams(d)});if(!r.ok)throw 0;const c=await r.json();if(c.p)show(c);if(ok)note(true,ok)}catch(e){lost()}}
 $('phoneBtn').addEventListener('click',()=>call('/api/time',{t:Date.now(),force:1},T('Uhrzeit übernommen ✓','Time taken ✓')));
 // ---- Token, Abfrage, Testwerte, PC ----
-const TOK={ok:['Token gespeichert ✓','Token saved ✓'],invalid:['Kein Token erkannt','No token recognised']};
+const TOK={ok:['Token gespeichert ✓','Token saved ✓'],invalid:['Kein Token erkannt','No token recognised'],
+ refresh:['Das ist ein Refresh-Token. Bitte das Access-Token oder den ganzen Inhalt von .credentials.json nehmen','That is a refresh token. Please use the access token or the whole content of .credentials.json'],
+ apikey:['Ein API-Schlüssel passt hier nicht. Bitte claude setup-token nehmen','An API key does not work here. Please use claude setup-token']};
 async function tokPost(v){let r=null;try{r=(await (await fetch('/api/token',{method:'POST',body:new URLSearchParams({token:v})})).json()).r}catch(e){}
- if(!r)return lost();note(r==='ok',v?T(...TOK[r]):T('Token gelöscht','Token deleted'));loadStatus()}
+ if(!r)return lost();note(r==='ok',v?T(...(TOK[r]||TOK.invalid)):T('Token gelöscht','Token deleted'));loadStatus()}
 $('f_tok').addEventListener('submit',e=>{e.preventDefault();const v=$('tok').value.trim();if(!v)return;$('tok').value='';$('tok').blur();tokPost(v)});
 $('tokDel').addEventListener('click',()=>{if(confirm(T('Token vom Board löschen?','Delete the token from the board?')))tokPost('')});
 $('fetchBtn').addEventListener('click',async()=>{let r=null;try{r=(await (await fetch('/api/fetch',{method:'POST'})).json()).r}catch(e){}

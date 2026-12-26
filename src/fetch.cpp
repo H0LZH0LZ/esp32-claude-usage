@@ -142,25 +142,6 @@ void task(void*) {
   }
 }
 
-// Inhalt von .credentials.json oder das Token selbst
-bool extract(const String& text, String& tok, int64_t& exp) {
-  String s = text;
-  s.trim();
-  exp = 0;
-  if (s.startsWith("{")) {
-    JsonDocument doc;
-    if (deserializeJson(doc, s)) return false;
-    JsonVariantConst o = doc["claudeAiOauth"].isNull() ? doc.as<JsonVariantConst>() : JsonVariantConst(doc["claudeAiOauth"]);
-    tok = o["accessToken"] | "";
-    const double e = o["expiresAt"] | 0.0;
-    exp = int64_t(e > 1e12 ? e / 1000 : e);
-  } else {
-    tok = s;
-  }
-  if (tok.length() < 20 || tok.length() > 400) return false;
-  for (size_t i = 0; i < tok.length(); i++) if (tok[i] <= ' ' || tok[i] > '~') return false;
-  return true;
-}
 }  // namespace
 
 void begin() {
@@ -181,10 +162,17 @@ void begin() {
 bool hasToken() { Guard g; return token.length() > 0; }
 int64_t expiresAt() { Guard g; return expires; }
 
-bool setToken(const String& text) {
+const char* setToken(const String& text) {
   String tok;
   int64_t exp = 0;
-  if (text.length() && !extract(text, tok, exp)) return false;
+  if (text.length()) {
+    switch (feed::token(text, tok, exp)) {
+      case feed::TokenResult::Ok: break;
+      case feed::TokenResult::Refresh: return "refresh";
+      case feed::TokenResult::ApiKey: return "apikey";
+      default: return "invalid";
+    }
+  }
   {
     Guard g;
     token = tok;
@@ -201,7 +189,7 @@ bool setToken(const String& text) {
     logbook::add("Token gelöscht");
     show(cu::Fetch::Off);
   }
-  return true;
+  return "ok";
 }
 
 void requestNow() { wanted = true; }

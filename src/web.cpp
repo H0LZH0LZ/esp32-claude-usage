@@ -266,7 +266,7 @@ void begin() {
   onPost("/api/config", postConfig);
   onPost("/update", postUpdate);
   onPost("/api/example", postExample);
-  onPost("/api/token", [] { result(fetch::setToken(server.arg("token")) ? "ok" : "invalid"); });
+  onPost("/api/token", [] { result(fetch::setToken(server.arg("token"))); });
   onPost("/api/fetch", [] { fetch::requestNow(); result(fetch::hasToken() ? "ok" : "notoken"); });
   onPost("/api/defaults", postDefaults);
   onPost("/api/press", postPress);

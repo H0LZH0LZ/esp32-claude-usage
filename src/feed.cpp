@@ -1,5 +1,7 @@
 #include "feed.h"
 #include <ArduinoJson.h>
+#include <cstring>
+#include <string>
 
 namespace feed {
 namespace {
@@ -89,5 +91,33 @@ bool parse(const char* json, size_t len, const cu::Data& base, cu::Data& out, St
   if (!any) { error = "keine bekannten Felder"; return false; }
   out.any = true;
   return true;
+}
+
+TokenResult token(const String& text, String& tok, int64_t& exp) {
+  std::string s(text.c_str());
+  auto trim = [&s] {
+    const size_t a = s.find_first_not_of(" \t\r\n"), b = s.find_last_not_of(" \t\r\n");
+    s = a == std::string::npos ? "" : s.substr(a, b - a + 1);
+  };
+  trim();
+  exp = 0;
+  if (!s.empty() && s[0] == '{') {
+    JsonDocument doc;
+    if (deserializeJson(doc, s)) return TokenResult::Invalid;
+    JsonVariantConst o = doc["claudeAiOauth"].isNull() ? doc.as<JsonVariantConst>() : JsonVariantConst(doc["claudeAiOauth"]);
+    s = o["accessToken"] | "";
+    const double e = o["expiresAt"] | 0.0;
+    exp = int64_t(e > 1e12 ? e / 1000 : e);
+  } else {
+    for (const char* pre : {"export ", "CLAUDE_CODE_OAUTH_TOKEN=", "Bearer ", "bearer "})
+      if (s.rfind(pre, 0) == 0) { s.erase(0, strlen(pre)); trim(); }
+    while (s.size() >= 2 && (s[0] == '"' || s[0] == '\'') && s.back() == s[0]) { s = s.substr(1, s.size() - 2); trim(); }
+  }
+  if (s.rfind("sk-ant-ort", 0) == 0) return TokenResult::Refresh;   // nie benutzen, siehe CLAUDE.md
+  if (s.rfind("sk-ant-api", 0) == 0) return TokenResult::ApiKey;
+  if (s.size() < 20 || s.size() > 400) return TokenResult::Invalid;
+  for (char c : s) if (c <= ' ' || c > '~') return TokenResult::Invalid;
+  tok = s.c_str();
+  return TokenResult::Ok;
 }
 }  // namespace feed

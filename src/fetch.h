@@ -12,8 +12,9 @@ void begin();
 
 bool   hasToken();
 // Speichert ein Token. Nimmt das Token selbst oder den Inhalt von .credentials.json
-// ({"claudeAiOauth":{"accessToken":…,"expiresAt":…}}). Leer = löschen. false = nicht erkannt.
-bool   setToken(const String& text);
+// ({"claudeAiOauth":{"accessToken":…,"expiresAt":…}}). Leer = löschen.
+// Ergebnis für die Seite: "ok", "invalid", "refresh" (Refresh-Token, nie benutzt), "apikey" (API-Schlüssel passt nicht)
+const char* setToken(const String& text);
 int64_t expiresAt();          // Unix-Sekunden, 0 = unbekannt
 void   requestNow();          // bald abfragen, frühestens FETCH_MIN_S nach der letzten
 void   pcDelivered();         // Werte kamen vom PC: eine Weile nicht selbst fragen
