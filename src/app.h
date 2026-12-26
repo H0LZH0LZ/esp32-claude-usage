@@ -24,7 +24,7 @@ float      fps();
 void       data(const cu::Data& d);
 
 // Aus dem Netzwerk-Kern, ohne Sperre aufzurufen:
-void       saveSoon(uint32_t now);        // schreibt vorgemerkte Einstellungen und Werte nach kurzer Ruhe
+void       saveSoon(uint32_t now);        // schreibt vorgemerkte Einstellungen und Werte nach kurzer Ruhe, 0 = sofort
 String     host();
 String     ntp();
 bool       setHost(const String& name);   // false = ungültig

@@ -117,7 +117,7 @@ Everything applies at once and stays saved. The page also shows a live picture o
 
 **Wi-Fi:** up to 8 networks can be saved, the board picks the strongest. The ESP32 only does 2.4 GHz. You can set a password for the setup Wi-Fi (8 to 63 characters). Forgotten? Long-press `BOOT`, the display shows it.
 
-**Security:** the token is only stored on the board. The page never shows it again, it is in no log, and no address of the interface gives it out. The connection to `api.anthropic.com` checks the certificate. The settings page has no password of its own: anyone on the same Wi-Fi can replace or delete the token, but not read it. Saved Wi-Fi passwords are never shown either.
+**Security:** the token is only stored on the board. The page never shows it again, it is in no log, and no address of the interface gives it out. The connection to `api.anthropic.com` checks the certificate. The settings page has no password of its own: anyone on the same Wi-Fi can replace or delete the token, but not read it. Saved Wi-Fi passwords are never shown either. If you pick “Core Debug Level: Verbose” in the Arduino IDE, the token shows up in the serial monitor when saved; use a lower level for normal use.
 
 ## Hardware
 

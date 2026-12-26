@@ -31,11 +31,13 @@ static uint32_t          pictureNumber = 1;
 static uint32_t          unsaved = 0, changedAt = 0;      // ein Bit je Param
 static bool              dataUnsaved = false;
 static uint32_t          dataSavedAt = 0;
+static cu::Data          realData;                 // letzte echte Werte, nie die Testwerte
 static float             rate = 0;
 static String            ntpServer;             // nur vom Netzwerk-Kern benutzt
 static char              ntpBuffer[64];                   // SNTP merkt sich nur den Zeiger
 static std::atomic<uint8_t>  source{0};
 static std::atomic<uint32_t> syncedAt{0};
+static std::atomic<bool>     ntpFirst{false};      // erste Zeit aus dem Internet, Protokoll schreibt networkTask
 
 namespace app {
 Lock::Lock()  { xSemaphoreTake(mutex, portMAX_DELAY); }
@@ -58,18 +60,19 @@ void set(int param, int value) {
 
 void data(const cu::Data& d) {
   anzeige.setData(d, millis());
-  if (!d.example) dataUnsaved = true;
+  if (!d.example) { realData = d; dataUnsaved = true; }
 }
 
-// Letzte Limits für einen Neustart merken, höchstens alle 10 Minuten (schont den Flash)
+// Letzte echte Limits für einen Neustart merken, höchstens alle 10 Minuten (schont den Flash).
+// now = 0: sofort, vor einem Neustart
 static void saveData(uint32_t now) {
   cu::Data d;
   {
     Lock lock;
-    if (!dataUnsaved || (dataSavedAt && now - dataSavedAt < 600000)) return;
+    if (!dataUnsaved || (now && dataSavedAt && now - dataSavedAt < 600000)) return;
     dataUnsaved = false;
-    dataSavedAt = now;
-    d = anzeige.data();
+    dataSavedAt = now ? now : millis();
+    d = realData;
   }
   Preferences p;
   p.begin("cu-data");
@@ -92,14 +95,15 @@ static void loadData() {
   anzeige.setData(d, 0);
 }
 
-// Erst speichern, wenn 1,5 s Ruhe ist: beim Schieben eines Reglers kommen viele Werte
+// Erst speichern, wenn 1,5 s Ruhe ist: beim Schieben eines Reglers kommen viele Werte.
+// now = 0: alles Vorgemerkte sofort, vor einem Neustart
 void saveSoon(uint32_t now) {
   saveData(now);
   uint32_t mask;
   cu::Settings copy;
   {
     Lock lock;
-    if (!unsaved || now - changedAt < 1500) return;
+    if (!unsaved || (now && now - changedAt < 1500)) return;
     mask = unsaved;
     unsaved = 0;
     copy = anzeige.set;
@@ -182,9 +186,10 @@ void factoryReset() {
 }
 }  // namespace app
 
+// Läuft in der Aufgabe von lwIP mit kleinem Stack: nur Merker setzen, nichts schreiben oder formatieren
 static void onNtp(timeval* tv) {
   source = uint8_t(app::TimeSource::Internet);
-  if (!syncedAt) logbook::add("Uhrzeit aus dem Internet erhalten");
+  if (!syncedAt) ntpFirst = true;
   syncedAt = uint32_t(tv->tv_sec);
 }
 
@@ -200,6 +205,7 @@ static void networkTask(void*) {
     net::loop(now);
     web::loop();
     app::saveSoon(now);
+    if (ntpFirst.exchange(false)) logbook::add("Uhrzeit aus dem Internet erhalten");
     delay(2);
   }
 }
@@ -278,7 +284,8 @@ void loop() {
   {
     app::Lock lock;
     readTime();
-    draw = anzeige.render(picture, now);
+    // Zeit erst hier lesen: Kern 0 kann eben neue Werte mit späterem millis() abgelegt haben
+    draw = anzeige.render(picture, millis());
     if (draw) pictureNumber++;
     target = 255 * anzeige.backlight() / 100;
     if (rotation != anzeige.set[cu::P_ROT]) {

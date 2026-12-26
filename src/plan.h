@@ -25,9 +25,12 @@ inline int64_t next(int code, long retryAfter, int misses, int64_t now) {
 // Jetzt fragen? asked = „Jetzt abfragen“ oder neues Token, pcAt = letzte Werte vom PC (0 = nie),
 // lastCode = Ergebnis des letzten Versuchs.
 inline bool due(int64_t now, int64_t last, int64_t nextAt, int lastCode, bool asked, int64_t pcAt) {
+  // Werte aus der Zukunft (Uhr zurückgestellt, alter Stand nach Neustart) nicht ewig warten lassen
+  if (last > now) last = 0;
+  if (nextAt > now + RETRY_MAX_S) nextAt = now;
   const bool throttled = lastCode == 429 && now < nextAt;
   if (asked && !throttled && now - last >= int64_t(FETCH_MIN_S)) return true;
   const bool pcFresh = pcAt && now - pcAt < int64_t(PC_QUIET_S);
-  return !pcFresh && now >= nextAt;
+  return !pcFresh && now >= nextAt && now - last >= int64_t(FETCH_MIN_S);
 }
 }  // namespace plan

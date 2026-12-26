@@ -32,6 +32,14 @@ int main() {
   CHECK(plan::due(T, T - 600, T, 200, false, T - 300));           // PC seit 5 min still
   CHECK(plan::due(T, T - 300, T + 300, 200, true, T - 10));       // von Hand trotz PC
 
+  // neues Token (next = 0) fragt trotzdem nicht öfter als alle 2 min
+  CHECK(!plan::due(T, T - 30, 0, 0, false, 0));
+  CHECK(!plan::due(T, T - 30, 0, 0, true, 0));
+  CHECK(plan::due(T, T - 120, 0, 0, true, 0));
+  // Werte aus der Zukunft blockieren nicht
+  CHECK(plan::due(T, T + 3600, 0, 200, false, 0));
+  CHECK(plan::due(T, T - 600, T + 400000, 200, false, 0));
+
   if (fails) { printf("%d Fehler\n", fails); return 1; }
   printf("Zeitplan der Abfrage: alle Tests bestanden\n");
   return 0;

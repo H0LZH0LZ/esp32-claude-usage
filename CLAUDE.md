@@ -27,6 +27,9 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
     `settings.json` ein (`env.CLAUDE_USAGE_URL`, alte Statuszeile in `env.CLAUDE_USAGE_NEXT`), sichert sie einmalig, `--remove` macht es rückgängig.
     Kein USB-Massenspeicher: Autostart von USB führen Windows und macOS nicht aus, und TinyUSB würde Installation und Protokoll stören.
   - Die Statuszeile schickt nur Modell, Kontext, Kosten und Limits, nie Pfade oder Sitzungs-IDs.
+  - Zeitplan (`st`) übersteht einen Neustart ohne Stromausfall (RTC-Speicher), auch ein neues Token fragt frühestens 2 min
+    nach dem letzten Versuch, eine 429-Pause gilt weiter. Ergebnisse eines alten Tokens werden verworfen (`gen`).
+  - Rückrufe aus lwIP (z. B. NTP) laufen mit kleinem Stack: dort nur Merker setzen, nichts protokollieren.
 - `HermannBjorgvin/Clawdmeter` hat keine Lizenz und enthält fremde Schriften und Figuren: nur als Ideengeber nennen, keinen Code übernehmen.
 - Farben nach Wunsch des Nutzers (2026-12-26), Vorbild codeMeter: **Orange als einzige Akzentfarbe**, Text weiß oder grau, schwarzer Grund,
   Karten mit dünnem orangem Rand. Balken von hell- nach dunkelorange je nach Verbrauch, ab 90 % pulsieren sie langsam (2,4 s).

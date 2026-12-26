@@ -12,6 +12,11 @@
 #include "timezones.h"
 #include "webpage.h"
 
+// Auf Stufe „Verbose“ schreibt WebServer alle Formularfelder auf die serielle Schnittstelle, auch das Token
+#if defined(CORE_DEBUG_LEVEL) && CORE_DEBUG_LEVEL >= 5
+#warning "Core Debug Level Verbose: Das Token erscheint beim Speichern im seriellen Protokoll. Für den Betrieb niedriger stellen."
+#endif
+
 namespace web {
 namespace {
 WebServer server(80);
@@ -200,8 +205,10 @@ void postUpdate() {
 // Testwerte, auf dem Display als Beispiel gekennzeichnet
 void postExample() {
   const int kind = constrain(int(server.arg("kind").toInt()), 0, int(cu::S_FULL));
-  app::Lock lock;
-  app::data(cu::sampleData(kind, time(nullptr)));
+  {
+    app::Lock lock;
+    app::data(cu::sampleData(kind, time(nullptr)));
+  }
   result("ok");
 }
 
@@ -289,7 +296,7 @@ void loop() {
   server.handleClient();
   if (int32_t(millis() - pendingAt) < 0) return;
   if (resetPending) app::factoryReset();
-  if (restartPending) ESP.restart();
+  if (restartPending) { app::saveSoon(0); ESP.restart(); }   // Vorgemerktes nicht verlieren
   if (reconnectPending) {
     reconnectPending = false;
     net::reconnect();

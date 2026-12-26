@@ -117,7 +117,7 @@ Alles wirkt sofort und bleibt gespeichert. Dazu zeigt die Seite ein Live-Bild de
 
 **WLAN:** Bis zu 8 Netze lassen sich speichern, das Board nimmt das stärkste. Der ESP32 kann nur 2,4 GHz. Für das Setup-WLAN kannst du ein Passwort festlegen (8 bis 63 Zeichen). Vergessen? `BOOT` lang drücken, das Display zeigt es an.
 
-**Sicherheit:** Das Token liegt nur im Speicher des Boards. Die Seite zeigt es nie wieder an, es steht in keinem Protokoll, und keine Adresse der Schnittstelle gibt es heraus. Die Verbindung zu `api.anthropic.com` prüft das Zertifikat. Die Einstellungsseite hat kein eigenes Passwort: Wer im selben WLAN ist, kann das Token ersetzen oder löschen, aber nicht lesen. Gespeicherte WLAN-Passwörter zeigt sie ebenfalls nie an.
+**Sicherheit:** Das Token liegt nur im Speicher des Boards. Die Seite zeigt es nie wieder an, es steht in keinem Protokoll, und keine Adresse der Schnittstelle gibt es heraus. Die Verbindung zu `api.anthropic.com` prüft das Zertifikat. Die Einstellungsseite hat kein eigenes Passwort: Wer im selben WLAN ist, kann das Token ersetzen oder löschen, aber nicht lesen. Gespeicherte WLAN-Passwörter zeigt sie ebenfalls nie an. Wer in der Arduino IDE „Core Debug Level: Verbose“ wählt, sieht das Token beim Speichern im seriellen Monitor; für den Betrieb eine niedrigere Stufe nehmen.
 
 ## Hardware
 
