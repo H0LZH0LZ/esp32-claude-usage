@@ -5,9 +5,17 @@
 #   setx CLAUDE_USAGE_URL http://192.168.178.57/update
 $url = if ($env:CLAUDE_USAGE_URL) { $env:CLAUDE_USAGE_URL } else { 'http://claude-usage.local/update' }
 $raw = [Console]::In.ReadToEnd()
+$d = $raw | ConvertFrom-Json
 
+# Nur die Werte fürs Display schicken, keine Pfade, Sitzungs-IDs oder Namen von Ordnern
+$send = [ordered]@{
+  model          = @{ display_name = $d.model.display_name }
+  context_window = @{ used_percentage = $d.context_window.used_percentage }
+  cost           = @{ total_cost_usd = $d.cost.total_cost_usd }
+  rate_limits    = $d.rate_limits
+} | ConvertTo-Json -Depth 5 -Compress
 try {
-  Invoke-RestMethod -Uri $url -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($raw)) `
+  Invoke-RestMethod -Uri $url -Method Post -Body ([Text.Encoding]::UTF8.GetBytes($send)) `
     -ContentType 'application/json' -TimeoutSec 1 | Out-Null
 } catch { }
 
@@ -17,7 +25,6 @@ if ($env:CLAUDE_USAGE_NEXT) {
   exit 0
 }
 
-$d = $raw | ConvertFrom-Json
 $parts = @($d.model.display_name)
 $ctx = if ($d.context_window.used_percentage) { [math]::Floor($d.context_window.used_percentage) } else { 0 }
 $parts += "Kontext $ctx%"

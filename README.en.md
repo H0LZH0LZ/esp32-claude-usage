@@ -60,7 +60,7 @@ Board not detected? Hold `BOOT`, press `RST`, release `BOOT` and try again.
 
 Claude Code runs its [status line](https://code.claude.com/docs/en/statusline) after every answer and passes it the values as JSON. The script shows it as usual and sends it to the board in the background (`POST /update`). The board then also knows model, context and cost.
 
-**macOS, Linux, Git Bash:** copy [`pc/statusline.sh`](pc/statusline.sh) to `~/.claude/statusline.sh` (needs `curl`, and `jq` for the terminal display) and add to `~/.claude/settings.json`:
+**macOS, Linux, Git Bash:** copy [`pc/statusline.sh`](pc/statusline.sh) to `~/.claude/statusline.sh` (needs `curl` and `jq` or `python3`) and add to `~/.claude/settings.json`:
 
 ```json
 {
@@ -131,7 +131,7 @@ curl -X POST http://claude-usage.local/update -H 'Content-Type: application/json
   -d '{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":22,"resets_at":1798720000},"seven_day":{"used_percentage":41,"resets_at":1799100000}}}'
 ```
 
-**Privacy:** the PC only sends the values shown, no content and no credentials. The board only talks to `api.anthropic.com` (with the token) and the time server. The last limits survive a restart and are then shown as “from before restart”.
+**Privacy:** the PC only sends model, context, cost and limits; the scripts filter out everything else (folders, paths, session IDs), and without `jq` or `python3` they send nothing. The board only talks to `api.anthropic.com` (with the token) and the time server. The last limits survive a restart and are then shown as “from before restart”.
 
 ## Troubleshooting
 

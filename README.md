@@ -60,7 +60,7 @@ Board nicht erkannt? `BOOT` halten, `RST` drücken, `BOOT` loslassen und neu ver
 
 Claude Code ruft nach jeder Antwort seine [Statuszeile](https://code.claude.com/docs/en/statusline) auf und übergibt ihr die Werte als JSON. Das Skript zeigt sie wie gewohnt an und schickt sie im Hintergrund an das Board (`POST /update`). Dann kennt das Board auch Modell, Kontext und Kosten.
 
-**macOS, Linux, Git Bash:** [`pc/statusline.sh`](pc/statusline.sh) nach `~/.claude/statusline.sh` kopieren (braucht `curl`, für die Anzeige im Terminal `jq`) und in `~/.claude/settings.json` eintragen:
+**macOS, Linux, Git Bash:** [`pc/statusline.sh`](pc/statusline.sh) nach `~/.claude/statusline.sh` kopieren (braucht `curl` und `jq` oder `python3`) und in `~/.claude/settings.json` eintragen:
 
 ```json
 {
@@ -131,7 +131,7 @@ curl -X POST http://claude-usage.local/update -H 'Content-Type: application/json
   -d '{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":22,"resets_at":1798720000},"seven_day":{"used_percentage":41,"resets_at":1799100000}}}'
 ```
 
-**Datenschutz:** Vom PC kommen nur die angezeigten Werte, keine Inhalte und keine Zugangsdaten. Das Board spricht nur mit `api.anthropic.com` (mit Token) und dem Zeitserver. Die letzten Limits bleiben über einen Neustart erhalten und erscheinen dann als „Stand vor Neustart“.
+**Datenschutz:** Vom PC kommen nur Modell, Kontext, Kosten und Limits; die Skripte filtern alles andere heraus (Ordner, Pfade, Sitzungs-IDs), ohne `jq` oder `python3` schicken sie nichts. Das Board spricht nur mit `api.anthropic.com` (mit Token) und dem Zeitserver. Die letzten Limits bleiben über einen Neustart erhalten und erscheinen dann als „Stand vor Neustart“.
 
 ## Fehlersuche
 
