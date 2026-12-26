@@ -40,11 +40,12 @@ jobs:
       - name: Werkzeuge installieren
         run: pip install platformio==6.1.18 ziglang==0.15.2
 
-      - name: Tests am PC
-        run: bash tests/run.sh
-
       - name: Firmware, Demo und Projektseite bauen
         run: bash tools/build_web.sh site
+
+      # nach dem Bau, dann liegt ArduinoJson für den Test des Lesens bereit
+      - name: Tests am PC
+        run: bash tests/run.sh
 
       - uses: actions/upload-pages-artifact@v3
         with:

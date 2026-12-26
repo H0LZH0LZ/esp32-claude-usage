@@ -20,6 +20,7 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
   - Nie ein Refresh-Token benutzen oder erneuern: Das würde die Anmeldung von Claude Code am PC ungültig machen.
   - Zertifikate prüfen (`src/certs.h` aus `tools/make_certs.py`), alle 10 min, nie öfter als alle 2 min, 429 mit `retry-after` befolgen,
     sonst Pause 10 → 20 → 30 min. 401/403: „Token abgelehnt“, erst nach einer Stunde wieder.
+  - `"five_hour": null` in der Antwort heißt: gerade keine Session, also 0 % ohne Reset (nicht den alten Wert behalten).
   - Der Weg über die Statuszeile (`POST /update`, `pc/`) bleibt. Kommen Werte vom PC, fragt das Board 5 min nicht selbst.
 - `HermannBjorgvin/Clawdmeter` hat keine Lizenz und enthält fremde Schriften und Figuren: nur als Ideengeber nennen, keinen Code übernehmen.
 - Farben nach Wunsch des Nutzers (2026-12-26), Vorbild codeMeter: **Orange als einzige Akzentfarbe**, Text weiß oder grau, schwarzer Grund,
@@ -38,7 +39,7 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 | `emu/emu.cpp` | Zeichencode als WebAssembly für Demo und Projektseite |
 | `docs/schnellstart/` | Schnellstart-PDFs, neu bauen mit `node tools/make_schnellstart.js` |
 | `pc/` | Statuszeile für Claude Code (bash und PowerShell) |
-| `tests/run.sh`, `tools/make_images.py` | Tests am PC, Bilder in `docs/img/` |
+| `tests/run.sh`, `tools/make_images.py` | Tests am PC (Zeichencode; `test_feed.cpp` liest JSON mit ArduinoJson aus `.pio/libdeps`, braucht vorher `pio run`), Bilder in `docs/img/` |
 
 ## Gemeinsamer Standard (gilt für alle meine ESP-Projekte)
 

@@ -23,9 +23,24 @@ int64_t toTime(JsonVariantConst v) {
   return days * 86400 + h * 3600 + mi * 60 + s;
 }
 
+// Steht der Schlüssel im Objekt, auch mit null?
+bool present(JsonVariantConst o, const char* key) {
+  for (JsonPairConst kv : o.as<JsonObjectConst>())
+    if (kv.key() == key) return true;
+  return false;
+}
+
 // Fenster lesen. Liefert false, wenn das Feld fehlt (dann bleibt der alte Wert).
-bool window(JsonVariantConst v, cu::Window& w) {
-  if (v.isNull()) return false;
+// Die Abfrage schickt null, solange kein Fenster läuft: dann 0 % ohne Reset.
+bool window(JsonVariantConst parent, const char* key, bool nullMeansIdle, cu::Window& w) {
+  JsonVariantConst v = parent[key];
+  if (v.isNull()) {
+    if (!nullMeansIdle || !present(parent, key)) return false;
+    w.valid = true;
+    w.used = 0;
+    w.resets = 0;
+    return true;
+  }
   JsonVariantConst p = v["used_percentage"];
   if (p.isNull()) p = v["utilization"];
   if (p.isNull()) return false;
@@ -64,9 +79,10 @@ bool parse(const char* json, size_t len, const cu::Data& base, cu::Data& out, St
   JsonVariantConst k = doc["cost"]["total_cost_usd"];
   if (!k.isNull()) { out.hasCost = true; out.cost = k.as<float>(); any = true; }
   // Statuszeile: unter rate_limits; Abfrage: oben
-  JsonVariantConst lim = doc["rate_limits"].isNull() ? doc.as<JsonVariantConst>() : JsonVariantConst(doc["rate_limits"]);
-  any |= window(lim["five_hour"], out.session);
-  any |= window(lim["seven_day"], out.week);
+  const bool api = doc["rate_limits"].isNull();
+  JsonVariantConst lim = api ? doc.as<JsonVariantConst>() : JsonVariantConst(doc["rate_limits"]);
+  any |= window(lim, "five_hour", api, out.session);
+  any |= window(lim, "seven_day", api, out.week);
   JsonVariantConst x = doc["extra_usage"];
   if (x["is_enabled"].as<bool>() && !x["utilization"].isNull()) { out.hasExtra = true; out.extra = x["utilization"].as<float>(); any = true; }
   else if (x["is_enabled"].is<bool>()) out.hasExtra = false;

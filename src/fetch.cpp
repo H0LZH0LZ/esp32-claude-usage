@@ -50,7 +50,8 @@ void poll() {
   const int64_t t = now();
   if (expires && t >= expires - 60) {
     show(cu::Fetch::Expired);
-    { Guard g; st.next = 0; }
+    // Nicht jede Sekunde neu prüfen; ein neues Token setzt next zurück
+    { Guard g; st.last = t; st.next = t + FETCH_EVERY_S; }
     return;
   }
   show(cu::Fetch::Busy);
