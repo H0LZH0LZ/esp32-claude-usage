@@ -1,7 +1,7 @@
 // Einstellungsseite des Geräts (web/index.html) und ihre Schnittstelle.
 //
-//   GET  /api/config        {"p":{"remain":[Wert,min,max,Standard],…},"host":"…","ntp":"…","zones":["Europe/Berlin",…]}
-//   POST /api/config        geänderte Felder, z. B. remain=1&bright=50, auch host und ntp;
+//   GET  /api/config        {"p":{"lang":[Wert,min,max,Standard],…},"host":"…","ntp":"…","zones":["Europe/Berlin",…]}
+//   POST /api/config        geänderte Felder, z. B. lang=1&bright=50, auch host und ntp;
 //                           Antwort wie GET, dazu "bad":"host" bei ungültigem Namen
 //   POST /api/defaults      Einstellungen auf Standard, WLAN bleibt
 //   POST /api/reset         alles löschen (auch WLAN) und neu starten

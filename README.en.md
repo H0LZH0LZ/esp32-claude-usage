@@ -4,7 +4,7 @@
 
 Shows the limits of your Claude plan on a **LILYGO T-Display-S3**: the 5-hour session and the week, in percent and with the time until the reset. The board fetches the values itself, even while the PC is off.
 
-<img src="docs/readme/claude-usage.gif" width="400" alt="Display with made-up values: little used, almost full, limit, old values, left">
+<img src="docs/readme/claude-usage.gif" width="400" alt="Display with made-up values: little used, almost full, limit, old values">
 
 **[Project page with installation in the browser](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=en)** · **[Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=en)** · **[Quick start (PDF)](docs/Quick-start.pdf)**
 
@@ -15,7 +15,6 @@ Shows the limits of your Claude plan on a **LILYGO T-Display-S3**: the 5-hour se
 ## Features
 
 - Session (5 hours) and week with percent, bar, reset time and countdown
-- used or left, switched by a button
 - **without a PC:** the board fetches by itself every 10 minutes, with a token you enter once
 - **with Claude Code:** the status line sends the values after every answer, plus model, context and cost; an existing status line keeps working
 - Orange as the only colour: the bar gets darker as usage rises and slowly pulses from 90 %; old values turn grey
@@ -33,7 +32,7 @@ Shows the limits of your Claude plan on a **LILYGO T-Display-S3**: the 5-hour se
 <td align="center" width="50%"><b>Old values</b><br><img src="docs/readme/old-en.png" width="400" alt="Old values"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Left instead of used</b><br><img src="docs/readme/remaining-en.png" width="400" alt="Left"></td>
+<td align="center" width="50%"><b>Wi-Fi info (BOOT short)</b><br><img src="docs/readme/info-en.png" width="400" alt="Wi-Fi info"></td>
 <td align="center" width="50%"><b>Setting up Wi-Fi</b><br><img src="docs/readme/setup-en.png" width="400" alt="Setting up Wi-Fi"></td>
 </tr>
 </table>
@@ -93,7 +92,7 @@ This puts the status line into `~/.claude/`, adds it to `~/.claude/settings.json
 
 | Button | short | long (0.7 s) |
 |---|---|---|
-| BOOT | used or left | show Wi-Fi info, open the setup Wi-Fi |
+| BOOT | show Wi-Fi info | show Wi-Fi info, open the setup Wi-Fi |
 | KEY | brightness in steps | – |
 
 ### Settings in the browser
@@ -103,7 +102,6 @@ In your home network at `http://claude-usage.local`, in the setup Wi-Fi at `http
 | Setting | Meaning | Default |
 |---|---|---|
 | Token | lets the board fetch by itself; never shown again | none |
-| Show percent as | used or left (the bar always shows what is used) | used |
 | Language on the display | German or English | German |
 | Turn the display by 180° | for the USB socket on the other side | off |
 | Brightness | 5 to 100 % | 80 % |

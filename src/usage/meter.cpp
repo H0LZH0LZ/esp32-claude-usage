@@ -143,11 +143,7 @@ int Meter::press(Key key, bool longPress, uint32_t now) {
   if (key == Key::Boot && longPress) { showInfo(now, INFO_MS); return -1; }
   if (infoOn_) { infoOn_ = false; return -1; }                     // erst die Info schließen
   if (longPress) return -1;                                        // KEY lang: frei
-  if (key == Key::Boot) {
-    set.set(P_REMAIN, !set[P_REMAIN]);
-    toast(set[P_REMAIN] ? (en() ? "Showing: remaining" : "Anzeige: übrig") : (en() ? "Showing: used" : "Anzeige: verbraucht"), -1, now);
-    return P_REMAIN;
-  }
+  if (key == Key::Boot) { showInfo(now, INFO_MS); return -1; }     // BOOT kurz: WLAN-Info
   // Helligkeit: nächste Stufe, ganz oben wieder von vorn; nachts die der Nachtabsenkung
   const int p = night() ? P_NBRIGHT : P_BRIGHT;
   int next = BRIGHT_STEPS[0];
@@ -179,7 +175,7 @@ void Meter::text(uint32_t now, char* out, size_t size) const {
     case Screen::Usage: {
       const Window* ws[2] = {&data_.session, &data_.week};
       for (const Window* w : ws) {
-        snprintf(b, sizeof(b), "%d|%d|%d|", w->valid, int(shownUsed(*w) * 10), set[P_REMAIN]);
+        snprintf(b, sizeof(b), "%d|%d|", w->valid, int(shownUsed(*w) * 10));
         add(p, end, "%s", b);
         if (w->valid && w->resets && timeValid_ && unix_ < w->resets) {
           formatUntil(w->resets - unix_, e, b, sizeof(b));
@@ -308,16 +304,15 @@ void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool 
   }
   const bool past = w.resets && timeValid_ && unix_ >= w.resets;
   const float used = shownUsed(w);
-  const bool remain = set[P_REMAIN];
   Rgb col = old ? MUTE : levelColor(used);
   if (!old && !past && used >= PULSE_FROM) col = mix(BG, col, pulse(now));
-  capRight(c, FONT_S, W - 14, y + 8, remain ? (e ? "remaining" : "übrig") : (e ? "used" : "verbraucht"), MUTE);
+
+  capRight(c, FONT_S, W - 14, y + 8, e ? "used" : "verbraucht", MUTE);
 
   char pct[8];
-  snprintf(pct, sizeof(pct), "%d%%", int(remain ? 100 - used + .5f : used + .5f));
+  snprintf(pct, sizeof(pct), "%d%%", int(used + .5f));
   capText(c, FONT_BIG, 13, y + 22, pct, old ? MUTE : ACC);
 
-  // Balken zeigt immer den Verbrauch
   // Balken beginnt rechts von „100%“
   const float bx = float(14 + c.textWidth(FONT_BIG, "100%") + 10), by = float(y + 25), bw = W - 14 - bx, bh = 10;
   c.roundRect(bx, by, bw, bh, 5, TRACK, TRACK);

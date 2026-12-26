@@ -5,7 +5,7 @@
 //   main.cpp    Display, Tasten, Uhrzeit, Speichern   web.cpp    Einstellungsseite, /update
 //   fetch.cpp   eigene Abfrage mit Token              feed.cpp   JSON lesen
 //
-// BOOT kurz: verbraucht oder übrig · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
+// BOOT kurz: WLAN-Info · lang: WLAN-Info anzeigen, Setup-WLAN öffnen
 // KEY  kurz: Helligkeit            · lang: frei
 #include <Preferences.h>
 #include <esp_sntp.h>

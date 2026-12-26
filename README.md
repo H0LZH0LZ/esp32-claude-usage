@@ -4,7 +4,7 @@
 
 Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stunden-Session und die Woche, in Prozent und mit Zeit bis zum Reset. Das Board holt die Werte selbst, auch wenn der PC aus ist.
 
-<img src="docs/readme/claude-usage.gif" width="400" alt="Anzeige mit erfundenen Werten: wenig verbraucht, fast voll, Limit, alte Werte, übrig">
+<img src="docs/readme/claude-usage.gif" width="400" alt="Anzeige mit erfundenen Werten: wenig verbraucht, fast voll, Limit, alte Werte">
 
 **[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de)** · **[Schnellstart (PDF)](docs/Schnellstart.pdf)**
 
@@ -15,7 +15,6 @@ Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stu
 ## Funktionen
 
 - Session (5 Stunden) und Woche mit Prozent, Balken, Uhrzeit des Resets und Countdown
-- verbraucht oder übrig, per Taste umschaltbar
 - **ohne PC:** Das Board fragt alle 10 Minuten selbst ab, mit einem Token, das du einmal einträgst
 - **mit Claude Code:** Die Statuszeile schickt nach jeder Antwort die Werte, dazu Modell, Kontext und Kosten; eine vorhandene Statuszeile läuft weiter
 - Orange als einzige Farbe: Der Balken wird mit dem Verbrauch dunkler und pulsiert ab 90 % langsam; alte Werte werden grau
@@ -33,7 +32,7 @@ Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stu
 <td align="center" width="50%"><b>Alte Werte</b><br><img src="docs/readme/alt.png" width="400" alt="Alte Werte"></td>
 </tr>
 <tr>
-<td align="center" width="50%"><b>Übrig statt verbraucht</b><br><img src="docs/readme/uebrig.png" width="400" alt="Übrig"></td>
+<td align="center" width="50%"><b>WLAN-Info (BOOT kurz)</b><br><img src="docs/readme/info.png" width="400" alt="WLAN-Info"></td>
 <td align="center" width="50%"><b>Token abgelaufen</b><br><img src="docs/readme/token.png" width="400" alt="Token abgelaufen"></td>
 </tr>
 </table>
@@ -93,7 +92,7 @@ Das legt die Statuszeile in `~/.claude/` ab, trägt sie in `~/.claude/settings.j
 
 | Taste | kurz | lang (0,7 s) |
 |---|---|---|
-| BOOT | verbraucht oder übrig | WLAN-Info anzeigen, Setup-WLAN öffnen |
+| BOOT | WLAN-Info anzeigen | WLAN-Info anzeigen, Setup-WLAN öffnen |
 | KEY | Helligkeit in Stufen | – |
 
 ### Einstellungen im Browser
@@ -103,7 +102,6 @@ Im Heimnetz unter `http://claude-usage.local`, im Setup-WLAN unter `http://192.1
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
 | Token | damit das Board selbst abfragt; wird nie wieder angezeigt | keins |
-| Prozent zeigen als | verbraucht oder übrig (der Balken zeigt immer den Verbrauch) | verbraucht |
 | Sprache auf dem Display | Deutsch oder Englisch | Deutsch |
 | Display um 180° drehen | für die USB-Buchse auf der anderen Seite | aus |
 | Helligkeit | 5 bis 100 % | 80 % |

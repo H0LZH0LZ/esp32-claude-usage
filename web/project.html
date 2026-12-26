@@ -315,7 +315,6 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
     <p class="note" data-l="de">Ein privates Bastelprojekt, kein Produkt von Anthropic.</p>
     <p class="note" data-l="en">A private hobby project, not a product of Anthropic.</p>
     </div>
-    <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button></p>
    </div>
   </section>
  </div>
@@ -345,10 +344,10 @@ footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;paddin
   <h2 id="ueberblick" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Überblick</span><span data-l="en">Overview</span></h2>
   <section class="doc">
    <div data-l="de">
-<ul><li><b>Session (5 Stunden) und Woche</b> mit Prozent, Balken, Uhrzeit des Resets und Countdown</li><li><b>Verbraucht oder übrig</b> per Taste umschaltbar</li><li><b>Ohne PC:</b> Das Board fragt die Werte alle 10 Minuten selbst ab, mit einem Token, das du einmal einträgst</li><li><b>Mit Claude Code:</b> Die Statuszeile schickt nach jeder Antwort die Werte, dazu Modell, Kontext und Kosten</li><li><b>Alte Werte</b> werden grau, Probleme wie ein abgelaufenes Token stehen auf dem Display</li><li><b>Helligkeit</b> einstellbar, auf Wunsch nachts dunkler</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
+<ul><li><b>Session (5 Stunden) und Woche</b> mit Prozent, Balken, Uhrzeit des Resets und Countdown</li><li><b>Ohne PC:</b> Das Board fragt die Werte alle 10 Minuten selbst ab, mit einem Token, das du einmal einträgst</li><li><b>Mit Claude Code:</b> Die Statuszeile schickt nach jeder Antwort die Werte, dazu Modell, Kontext und Kosten</li><li><b>Alte Werte</b> werden grau, Probleme wie ein abgelaufenes Token stehen auf dem Display</li><li><b>Helligkeit</b> einstellbar, auf Wunsch nachts dunkler</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
    </div>
    <div data-l="en">
-<ul><li><b>Session (5 hours) and week</b> with percent, bar, reset time and countdown</li><li><b>Used or left</b>, switched by a button</li><li><b>Without a PC:</b> the board fetches the values itself every 10 minutes, with a token you enter once</li><li><b>With Claude Code:</b> the status line sends the values after every answer, plus model, context and cost</li><li><b>Old values</b> turn grey, problems like an expired token are shown on the display</li><li><b>Brightness</b> adjustable, dimmer at night if you like</li><li><b>German and English</b> on the display and the settings page</li></ul>
+<ul><li><b>Session (5 hours) and week</b> with percent, bar, reset time and countdown</li><li><b>Without a PC:</b> the board fetches the values itself every 10 minutes, with a token you enter once</li><li><b>With Claude Code:</b> the status line sends the values after every answer, plus model, context and cost</li><li><b>Old values</b> turn grey, problems like an expired token are shown on the display</li><li><b>Brightness</b> adjustable, dimmer at night if you like</li><li><b>German and English</b> on the display and the settings page</li></ul>
    </div>
   </section>
  </div>
@@ -456,7 +455,7 @@ pio run -t upload</code></pre>
   <section class="doc">
    <div data-l="de">
 <div class="tw"><table><thead><tr><th>Taste</th><th>Kurz</th><th>Lang (0,7 s)</th></tr></thead><tbody>
-<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">verbraucht oder übrig</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
+<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">WLAN-Info anzeigen</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
 <tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz">Helligkeit in Stufen</td><td data-th="Lang (0,7 s)">–</td></tr>
 </tbody></table></div>
 <h3>Einstellungen im Browser</h3>
@@ -467,7 +466,7 @@ pio run -t upload</code></pre>
    </div>
    <div data-l="en">
 <div class="tw"><table><thead><tr><th>Button</th><th>Short</th><th>Long (0.7 s)</th></tr></thead><tbody>
-<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">used or left</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
+<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">show Wi-Fi info</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
 <tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short">brightness in steps</td><td data-th="Long (0.7 s)">–</td></tr>
 </tbody></table></div>
 <h3>Settings in the browser</h3>
@@ -478,7 +477,6 @@ pio run -t upload</code></pre>
    </div>
     <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
      <tr><td data-th="Einstellung">Token</td><td data-th="Bedeutung">damit das Board selbst abfragt; wird nie wieder angezeigt</td><td data-th="Standard">keins</td></tr>
-     <tr><td data-th="Einstellung">Prozent zeigen als</td><td data-th="Bedeutung">verbraucht oder übrig (der Balken zeigt immer den Verbrauch)</td><td data-th="Standard">verbraucht</td></tr>
      <tr><td data-th="Einstellung">Sprache auf dem Display</td><td data-th="Bedeutung">Deutsch oder Englisch</td><td data-th="Standard">Deutsch</td></tr>
      <tr><td data-th="Einstellung">Display um 180° drehen</td><td data-th="Bedeutung">für die USB-Buchse auf der anderen Seite</td><td data-th="Standard">aus</td></tr>
      <tr><td data-th="Einstellung">Helligkeit</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">80 %</td></tr>
@@ -490,7 +488,6 @@ pio run -t upload</code></pre>
     </tbody></table></div>
     <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
      <tr><td data-th="Setting">Token</td><td data-th="Meaning">lets the board fetch by itself; never shown again</td><td data-th="Default">none</td></tr>
-     <tr><td data-th="Setting">Show percent as</td><td data-th="Meaning">used or left (the bar always shows what is used)</td><td data-th="Default">used</td></tr>
      <tr><td data-th="Setting">Language on the display</td><td data-th="Meaning">German or English</td><td data-th="Default">German</td></tr>
      <tr><td data-th="Setting">Turn the display by 180°</td><td data-th="Meaning">for the USB socket on the other side</td><td data-th="Default">off</td></tr>
      <tr><td data-th="Setting">Brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">80 %</td></tr>
@@ -809,10 +806,9 @@ window.addEventListener('afterprint', function () {
 
 /* ================= Laufende Anzeigen (Firmware-Code als WebAssembly, usage.js) ================= */
 (function () {
-  var views = [], secs = $('#secs'), remain = false;
+  var views = [];
   function text() {
     document.title = T('Claude-Nutzungsanzeige', 'Claude usage display');
-    secs.textContent = remain ? T('Verbrauch zeigen', 'Show used') : T('Übrig zeigen', 'Show what is left');
     $('#noView').textContent = T('Die Anzeigen können in diesem Browser nicht gestartet werden.', 'The displays cannot be started in this browser.');
     views.forEach(function (v) { v.set('lang', lang() === 'en' ? 1 : 0); });
   }
@@ -884,12 +880,6 @@ window.addEventListener('afterprint', function () {
       v.sample(s, false);
       if (s === 4) { v.fetchState(2); }   // „Frage Werte ab …“
     }).catch(function () { $('#noView').hidden = false; });
-  });
-  secs.addEventListener('click', function () {
-    remain = !remain;
-    secs.setAttribute('aria-pressed', remain);
-    views.forEach(function (v) { v.set('remain', remain ? 1 : 0); });
-    text();
   });
 })();
 

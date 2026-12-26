@@ -1,5 +1,5 @@
 // Schreibt ein Bild aus dem echten Zeichencode als PPM nach stdout.
-//   preview <Beispiel> <Sprache 0/1> <übrig 0/1> <Info 0/1> <Abfrage (Fetch)>
+//   preview <Beispiel> <Sprache 0/1> <frei, 0> <Info 0/1> <Abfrage (Fetch)>
 #include <stdio.h>
 #include <stdlib.h>
 #include "../src/usage/samples.h"
@@ -11,7 +11,7 @@ int main(int argc, char** argv) {
   const int64_t unix = 1798711200 + 23 * 60;   // Donnerstag, 31.12.2026 11:23 MEZ
   const uint32_t now = 9998400;              // Vielfaches der Pulsperiode: Balken bei voller Helligkeit
   m.set.set(cu::P_LANG, atoi(argv[2]));
-  m.set.set(cu::P_REMAIN, atoi(argv[3]));
+  (void)argv[3];                                   // früher: übrig zeigen, entfällt
   m.setTime(unix, 3600, true);
   cu::applySample(m, atoi(argv[1]), unix, now);
   cu::Data d = m.data();

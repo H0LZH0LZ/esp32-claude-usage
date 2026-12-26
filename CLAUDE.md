@@ -30,6 +30,7 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
   - Zeitplan (`st`) übersteht einen Neustart ohne Stromausfall (RTC-Speicher), auch ein neues Token fragt frühestens 2 min
     nach dem letzten Versuch, eine 429-Pause gilt weiter. Ergebnisse eines alten Tokens werden verworfen (`gen`).
   - Rückrufe aus lwIP (z. B. NTP) laufen mit kleinem Stack: dort nur Merker setzen, nichts protokollieren.
+- **Kein Umschalten verbraucht/übrig** (Wunsch des Nutzers, 2026-12-26): Das Display zeigt immer den Verbrauch, das Wort „verbraucht“ bleibt auf den Karten. BOOT kurz zeigt die WLAN-Info.
 - `HermannBjorgvin/Clawdmeter` hat keine Lizenz und enthält fremde Schriften und Figuren: nur als Ideengeber nennen, keinen Code übernehmen.
 - Farben nach Wunsch des Nutzers (2026-12-26), Vorbild codeMeter: **Orange als einzige Akzentfarbe**, Text weiß oder grau, schwarzer Grund,
   Karten mit dünnem orangem Rand. Balken von hell- nach dunkelorange je nach Verbrauch, ab 90 % pulsieren sie langsam (2,4 s).

@@ -1,6 +1,6 @@
 /* Laufende Anzeige im Browser: src/usage aus der Firmware als WebAssembly (USAGE_WASM).
    Benutzt von Projektseite und Demo. Alle Werte sind erfunden.
-     const v = new UsageView(canvas); await v.ready; v.sample(1); v.set('remain', 1); v.press('boot', false);   */
+     const v = new UsageView(canvas); await v.ready; v.sample(1); v.set('lang', 1); v.press('boot', false);   */
 window.UsageView = function (cv) {
   var self = this, ctx = cv.getContext('2d'), ex = null, idx = {}, W = 320, H = 170;
   cv.width = W; cv.height = H;

@@ -143,7 +143,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <div id="shade"></div>
 <main>
 <div class="pcb"><canvas id="lcd" width="320" height="170" role="img" aria-label="Display"></canvas></div>
-<div class="keys"><button type="button" class="sec" id="kBoot"><b>BOOT</b><span data-i="kboot">kurz: verbraucht/übrig · lang: WLAN</span></button><button type="button" class="sec" id="kKey"><b>KEY</b><span data-i="kkey">kurz: Helligkeit</span></button></div>
+<div class="keys"><button type="button" class="sec" id="kBoot"><b>BOOT</b><span data-i="kboot">kurz: WLAN-Info · lang: Setup-WLAN</span></button><button type="button" class="sec" id="kKey"><b>KEY</b><span data-i="kkey">kurz: Helligkeit</span></button></div>
 <small class="cap" data-i="cap">Live-Bild vom Display. Die Tasten wirken wie die am Board.</small>
 <!--DEMO-->
 <h2 id="s_data" data-i="s_data">Werte von Claude</h2>
@@ -182,8 +182,6 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 
 <h2 id="s_show" data-i="s_show">Anzeige</h2>
 <section class="card">
-<span class="lbl" data-i="remain">Prozent zeigen als</span>
-<div class="seg" id="remain"><input type="radio" name="remain" id="remain0" value="0"><label for="remain0" data-i="re0">verbraucht</label><input type="radio" name="remain" id="remain1" value="1"><label for="remain1" data-i="re1">übrig</label></div>
 <span class="lbl" data-i="lang">Sprache auf dem Display</span>
 <div class="seg" id="lang"><input type="radio" name="lang" id="lang0" value="0"><label for="lang0" data-i="la0">Deutsch</label><input type="radio" name="lang" id="lang1" value="1"><label for="lang1" data-i="la1">English</label></div>
 <div class="chk"><input type="checkbox" id="rot"><label for="rot" data-i="rot">Display um 180° drehen</label></div>
@@ -263,7 +261,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 // Texte: Deutsch steht im HTML, Englisch kommt aus EN (Schlüssel = data-i).
 const EN={title:'Claude usage',appear:'Appearance',secs:'Sections',help:'Help',proj:'Project page ↗',
 s_data:'Values from Claude',s_pc:'Connect a PC',s_show:'Display',s_light:'Brightness',s_time:'Time',s_wifi:'Wi-Fi',s_status:'Status',s_logt:'Log',s_reset:'Reset',
-kboot:'short: used/left · long: Wi-Fi',kkey:'short: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
+kboot:'short: Wi-Fi info · long: setup Wi-Fi',kkey:'short: brightness',cap:'Live picture of the display. The buttons work like those on the board.',
 h_data:'The board asks Claude for the limits itself with a token, even while the PC is off. In addition or instead, Claude Code on the PC can send the values (next section).',
 tok:'Token',h_tok:'On the PC run <code>claude setup-token</code> in a terminal and paste the token (starts with <code>sk-ant-oat</code>) here; it lasts about a year. If it is rejected, the whole content of <code>~/.claude/.credentials.json</code> works too, but the token in it expires after a few hours. The token stays on the board, is never shown again and never written to the log.',
 fetch:'Fetch now',tokdel:'Delete token',h_fetch:'The board asks every 10 minutes, at most every 2 minutes. If the server asks for a pause, it keeps to it.',
@@ -273,7 +271,7 @@ pcA:'macOS, Linux, Git Bash – in a terminal:',pcB:'Windows – in PowerShell:'
 h_pc3:'This loads the status line from this board, adds it with the board\'s address to <code>~/.claude/settings.json</code> and backs up the old file. An existing status line keeps working. To remove it: the same command with <code>bash -s -- --remove</code>, on Windows first <code>$env:CLAUDE_USAGE_REMOVE=1</code>.',
 pcMan:'Rather set it up by hand',pc2:'1. Save the script, e.g. as ~/.claude/statusline.sh',pc3:'2. Add to ~/.claude/settings.json:',pc4:'3. Address of this board, e.g. in ~/.bashrc:',
 h_pc2:'By hand: an existing status line keeps working if its command is in <code>CLAUDE_USAGE_NEXT</code>. While values come from the PC, the board does not ask by itself for 5 minutes. Only model, context, cost and limits are sent (needs <code>jq</code> or <code>python3</code>).',
-remain:'Show percent as',re0:'used',re1:'left',lang:'Language on the display',rot:'Turn the display by 180°',
+lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'Only needed while the board has no time from the internet yet.',
 nets:'Saved networks',ssid:'Network name (SSID)',npw:'Password',h_npw:'Leave empty for open networks. Up to 8 networks, the board picks the strongest.',netsave:'Save network and connect',
@@ -351,7 +349,7 @@ if(!window.DEMO)live();
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();down()}});
  b.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();up()}})});
 // ---- Einstellungen ----
-const RANGES=['bright','nbright'],CHECKS=['night','rot'],SEGS=['remain','lang'],TIMES=['nfrom','nto'];
+const RANGES=['bright','nbright'],CHECKS=['night','rot'],SEGS=['lang'],TIMES=['nfrom','nto'];
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 function label(k){$('v_'+k).textContent=$(k).value+' %'}
 function show(c){cfg=c;const act=document.activeElement;

@@ -57,7 +57,7 @@ public:
   // Uhrzeit: Unix-Sekunden und Abstand der Ortszeit zu UTC in Sekunden. valid = false: noch unbekannt
   void setTime(int64_t unix, int32_t offset, bool valid);
 
-  // BOOT kurz: verbraucht oder übrig, lang: WLAN-Info. KEY kurz: Helligkeit.
+  // BOOT kurz: WLAN-Info, lang: WLAN-Info und Setup-WLAN. KEY kurz: Helligkeit.
   // Rückgabe: geänderte Einstellung (Param) oder -1. Das Setup-WLAN zu BOOT lang öffnet die Firmware.
   int  press(Key key, bool longPress, uint32_t now);
   void showInfo(uint32_t now, uint32_t ms);

@@ -96,8 +96,8 @@ static void testRender() {
 static void testPress() {
   Meter m;
   m.setTime(T0, 3600, true);
-  CHECK(m.press(Key::Boot, false, 0) == P_REMAIN && m.set[P_REMAIN] == 1);
-  CHECK(m.press(Key::Boot, false, 0) == P_REMAIN && m.set[P_REMAIN] == 0);
+  CHECK(m.press(Key::Boot, false, 0) == -1 && m.infoOn());           // BOOT kurz: WLAN-Info
+  CHECK(m.press(Key::Boot, false, 0) == -1 && !m.infoOn());          // nochmal: wieder zu
   const int b = m.set[P_BRIGHT];
   CHECK(m.press(Key::Key, false, 0) == P_BRIGHT && m.set[P_BRIGHT] == 100 && b == 80);
   CHECK(m.press(Key::Key, false, 0) == P_BRIGHT && m.set[P_BRIGHT] == 5);
