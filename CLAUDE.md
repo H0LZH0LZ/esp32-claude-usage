@@ -2,7 +2,7 @@
 
 Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 
-**Stand (2026-12-26):** Projekt gerade begonnen, noch nicht am Board getestet. Diesen Stand nach jedem Schritt aktualisieren.
+**Stand (2026-12-26):** Erste Firmware baut (Bauplan Schritt 1, ohne Tests): Anzeige, Setup-WLAN mit einem Netz, `/update`, Einstellungsseite, Skripte in `pc/`. Zeichnet noch direkt mit LovyanGFX in `src/ui.cpp`, muss vor Demo und Projektseite nach `src/usage/` umziehen. Noch nicht am Board getestet. Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 - Wie Firmware, Projektseite, Demo und READMEs gebaut werden sollen, steht im Bauplan [`STARTAUFTRAG.md`](STARTAUFTRAG.md).
