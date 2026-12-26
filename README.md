@@ -1,109 +1,196 @@
 # Claude-Nutzungsanzeige
 
-Kleine Anzeige für das **LILYGO T-Display-S3**, die zeigt, wie viel von deinen Claude-Limits verbraucht ist: das 5-Stunden-Fenster, das Wochenlimit, wann beide zurückgesetzt werden, dazu Modell, Kontext und die geschätzten Kosten der Sitzung.
+🇩🇪 **Deutsch** · 🇬🇧 [English](README.en.md)
 
-<img src="docs/img/main.png" width="480" alt="Anzeige mit Session 22 % und Woche 91 %">
+Zeigt die Limits deines Claude-Abos auf einem **LILYGO T-Display-S3**: die 5-Stunden-Session und die Woche, in Prozent und mit Zeit bis zum Reset. Das Board holt die Werte selbst, auch wenn der PC aus ist.
 
-> **Stand:** Firmware gebaut, Bildschirm am PC gerendert (Bilder oben und unten), aber noch nicht am Board getestet.
+<img src="docs/img/claude-usage.gif" width="320" alt="Anzeige mit erfundenen Werten: wenig verbraucht, fast voll, Limit, alte Werte, übrig">
 
-## So funktioniert es
+**[Projektseite mit Installation im Browser](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=de)** · **[Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de)** · **[Schnellstart (PDF)](docs/Schnellstart.pdf)**
 
-Claude Code bekommt bei jeder Antwort die aktuellen Werte und gibt sie an ein Statuszeilen-Skript weiter. Das Skript in `pc/` zeigt sie im Terminal an und schickt sie zusätzlich per WLAN an das Board (`POST /update`). Das Board rechnet die Zeit bis zum Reset selbst weiter.
+> **Stand:** Firmware gebaut, Zeichencode und Webseiten am PC geprüft, aber noch nicht am Board getestet.
+>
+> Ein privates Bastelprojekt, kein Produkt von Anthropic. Alle Bilder zeigen erfundene Werte.
 
-- Daten kommen nur, solange du **Claude Code im Terminal** benutzt. Die Claude-Desktop-App und claude.ai führen keine Statuszeile aus.
-- Die Limits (5 h, Woche) liefert Claude Code nur mit einem **Pro- oder Max-Abo** und erst nach der ersten Antwort einer Sitzung.
-- Die Kosten sind eine Schätzung zum Listenpreis. Mit Abo zahlst du sie nicht zusätzlich, ein Restguthaben gibt es nicht.
+## Funktionen
 
-## Installation
+- Session (5 Stunden) und Woche mit Prozent, Balken, Uhrzeit des Resets und Countdown
+- verbraucht oder übrig, per Taste umschaltbar
+- **ohne PC:** Das Board fragt alle 10 Minuten selbst ab, mit einem Token, das du einmal einträgst
+- **mit Claude Code:** Die Statuszeile schickt nach jeder Antwort die Werte, dazu Modell, Kontext und Kosten; eine vorhandene Statuszeile läuft weiter
+- Orange als einzige Farbe: Der Balken wird mit dem Verbrauch dunkler und pulsiert ab 90 % langsam; alte Werte werden grau
+- Helligkeit und Nachtabsenkung, Display um 180° drehbar
+- Einstellungsseite mit Live-Bild, Status und Protokoll, deutsch und englisch
 
-1. Projekt mit [PlatformIO](https://platformio.org/) öffnen, Board per USB anschließen:
-   ```bash
-   pio run -t upload
-   ```
-   Wird das Board nicht erkannt: BOOT halten, RST drücken, BOOT loslassen, neu hochladen.
-2. **WLAN einrichten:** Handy mit dem WLAN `Claude-Usage` verbinden, `http://192.168.4.1` öffnen, eigenes Netz wählen. Danach ist das Board unter `http://claude-usage.local` erreichbar. Die IP-Adresse zeigt es, wenn du KEY lange drückst.
-3. **Statuszeile einrichten** (siehe unten).
-4. Auf der Seite des Boards kannst du mit „Test-Daten senden“ prüfen, ob die Anzeige klappt, oder vom PC aus mit `pc/test.sh 30 70`.
-
+<!-- Feste Spaltenbreite: In einer Markdown-Tabelle werden die Bilder am Handy verschieden groß -->
 <table>
 <tr>
-<td align="center" width="50%"><b>Setup-WLAN</b><br><img src="docs/img/setup.png" width="320" alt="WLAN einrichten"></td>
-<td align="center" width="50%"><b>Wartet auf Daten</b><br><img src="docs/img/wait.png" width="320" alt="Warte auf Daten"></td>
+<td align="center" width="50%"><b>Wenig verbraucht</b><br><img src="docs/img/anzeige.png" width="320" alt="Wenig verbraucht"></td>
+<td align="center" width="50%"><b>Fast voll</b><br><img src="docs/img/fast-voll.png" width="320" alt="Fast voll"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>Limit erreicht (pulsiert)</b><br><img src="docs/img/limit.png" width="320" alt="Limit erreicht"></td>
+<td align="center" width="50%"><b>Alte Werte</b><br><img src="docs/img/alt.png" width="320" alt="Alte Werte"></td>
+</tr>
+<tr>
+<td align="center" width="50%"><b>Übrig statt verbraucht</b><br><img src="docs/img/uebrig.png" width="320" alt="Übrig"></td>
+<td align="center" width="50%"><b>Token abgelaufen</b><br><img src="docs/img/token.png" width="320" alt="Token abgelaufen"></td>
 </tr>
 </table>
 
-## Statuszeile einrichten
+## Installation
 
-### macOS, Linux, Git Bash
+**Schnellstart:** zwei Seiten zum Ausdrucken, [Deutsch](docs/Schnellstart.pdf) und [Englisch](docs/Quick-start.pdf)
 
-`jq` und `curl` müssen installiert sein.
+- **Im Browser (am einfachsten):** [Projektseite](https://h0lzh0lz.github.io/esp32-claude-usage/?lang=de#installation) in Chrome oder Edge am PC öffnen, Board anschließen, „Firmware installieren“. Bei einem Update das Löschen nicht ankreuzen, dann bleiben WLAN, Token und Einstellungen erhalten.
+- **Arduino IDE:** [ClaudeUsage.zip](https://h0lzh0lz.github.io/esp32-claude-usage/arduino/ClaudeUsage.zip) entpacken, `ClaudeUsage/ClaudeUsage.ino` öffnen. Im Boardverwalter „esp32 by Espressif“ installieren (geprüft mit 3.3.12), im Bibliotheksverwalter *LovyanGFX* 1.3.1 und *ArduinoJson* 7.2.1. Board *LilyGo T-Display-S3*, *USB CDC On Boot*: *Enabled*, hochladen.
+- **PlatformIO:** Repository klonen, dann `pio run -t upload`.
 
-```bash
-cp pc/statusline.sh ~/.claude/claude-usage-statusline.sh
-```
+Board nicht erkannt? `BOOT` halten, `RST` drücken, `BOOT` loslassen und neu versuchen.
 
-In `~/.claude/settings.json`:
+### Einrichten
+
+1. Handy mit dem WLAN `Claude-Usage` verbinden, `http://192.168.4.1` öffnen, eigenes Netz wählen. Danach liegt die Seite unter `http://claude-usage.local`.
+2. **Token eintragen**, damit das Board selbst abfragt: am PC mit Claude Code `claude setup-token` ausführen und das Token (beginnt mit `sk-ant-oat`) auf der Einstellungsseite unter **Werte von Claude** einfügen. Es gilt etwa ein Jahr. Lehnt der Server es ab, geht auch der ganze Inhalt von `~/.claude/.credentials.json`; das Token darin läuft aber nach einigen Stunden ab.
+3. Wahlweise zusätzlich den **PC verbinden** (nächster Abschnitt).
+
+> Die Abfrage nutzt `https://api.anthropic.com/api/oauth/usage`, dieselbe Quelle wie `/usage` in Claude Code. Anthropic hat sie nicht öffentlich beschrieben, sie kann sich ändern. Das Board erneuert das Token nie, damit die Anmeldung am PC gültig bleibt.
+
+## PC verbinden
+
+Claude Code ruft nach jeder Antwort seine [Statuszeile](https://code.claude.com/docs/en/statusline) auf und übergibt ihr die Werte als JSON. Das Skript zeigt sie wie gewohnt an und schickt sie im Hintergrund an das Board (`POST /update`). Dann kennt das Board auch Modell, Kontext und Kosten.
+
+**macOS, Linux, Git Bash:** [`pc/statusline.sh`](pc/statusline.sh) nach `~/.claude/statusline.sh` kopieren (braucht `curl`, für die Anzeige im Terminal `jq`) und in `~/.claude/settings.json` eintragen:
 
 ```json
 {
-  "statusLine": { "type": "command", "command": "~/.claude/claude-usage-statusline.sh" }
+  "statusLine": { "type": "command", "command": "bash ~/.claude/statusline.sh" }
 }
 ```
 
-### Windows (PowerShell)
+**Windows (PowerShell):** [`pc/statusline.ps1`](pc/statusline.ps1) nach `%USERPROFILE%\.claude\` kopieren, Befehl `powershell -NoProfile -File C:\\Users\\<Name>\\.claude\\statusline.ps1`.
 
-`pc\statusline.ps1` nach `%USERPROFILE%\.claude\` kopieren und in `%USERPROFILE%\.claude\settings.json` eintragen:
-
-```json
-{
-  "statusLine": {
-    "type": "command",
-    "command": "powershell -NoProfile -ExecutionPolicy Bypass -File %USERPROFILE%\\.claude\\statusline.ps1"
-  }
-}
-```
-
-### Adresse des Boards
-
-Standard ist `http://claude-usage.local/update`. Wenn dein Rechner `.local`-Namen nicht auflöst, setze die IP-Adresse fest, zum Beispiel:
-
-```bash
-export CLAUDE_USAGE_URL=http://192.168.178.57/update
-```
-
-Unter Windows: `setx CLAUDE_USAGE_URL http://192.168.178.57/update`. Am besten gibst du dem Board im Router eine feste IP.
-
-Im Terminal steht dann zum Beispiel `Opus 5.5 · Kontext 42% · 5h 22% · Woche 58% · $0.73`.
+- Adresse des Boards, falls `.local` nicht klappt: `CLAUDE_USAGE_URL=http://192.168.178.57/update` (IP zeigt `BOOT` lang).
+- Schon eine Statuszeile? Ihren Befehl in `CLAUDE_USAGE_NEXT` eintragen, dann läuft sie unverändert weiter und das Skript schickt nur zusätzlich.
+- Werte kommen nur, während Claude Code läuft; die Limits (`rate_limits`) liefert es laut Doku nur bei Pro- und Max-Abos. Ist das Board aus, passiert nichts, das Skript wartet höchstens 2 Sekunden im Hintergrund.
+- Kommen Werte vom PC, fragt das Board 5 Minuten lang nicht selbst.
 
 ## Bedienung
 
 | Taste | kurz | lang (0,7 s) |
 |---|---|---|
-| BOOT | verbraucht ↔ übrig | WLAN-Info, Setup-WLAN für 5 Minuten öffnen |
-| KEY | Helligkeit (4 Stufen) | WLAN-Info |
+| BOOT | verbraucht oder übrig | WLAN-Info anzeigen, Setup-WLAN öffnen |
+| KEY | Helligkeit in Stufen | – |
 
-Farben: grün unter 60 %, gelb bis 85 %, rot darüber. Unten rechts steht, wie alt die Werte sind. Nach einem Neustart zeigt das Board den zuletzt gespeicherten Stand mit „vor Neustart“, bis neue Daten kommen.
+### Einstellungen im Browser
 
-<img src="docs/img/remaining.png" width="480" alt="Anzeige im Modus übrig">
+Im Heimnetz unter `http://claude-usage.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de) ausprobieren.
 
-## Schnittstelle
+| Einstellung | Bedeutung | Standard |
+|---|---|---|
+| Token | damit das Board selbst abfragt; wird nie wieder angezeigt | keins |
+| Prozent zeigen als | verbraucht oder übrig (der Balken zeigt immer den Verbrauch) | verbraucht |
+| Sprache auf dem Display | Deutsch oder Englisch | Deutsch |
+| Display um 180° drehen | für die USB-Buchse auf der anderen Seite | aus |
+| Helligkeit | 5 bis 100 % | 80 % |
+| Nachts abdunkeln | mit Beginn, Ende und eigener Helligkeit (1 bis 100 %) | aus; 22 bis 6 Uhr, 10 % |
+| Zeitzone | 24 Zonen, Sommerzeit stellt sich von selbst um | Europe/Berlin |
+| Zeitserver (NTP) | eigener Server möglich, z. B. der Router | de.pool.ntp.org |
+| Passwort des Setup-WLANs | leer oder 8–63 Zeichen | offen |
+| Name im Netz | Adresse der Seite, dahinter gehört immer `.local` | claude-usage |
 
-| Adresse | Zweck |
+Alles wirkt sofort und bleibt gespeichert. Dazu zeigt die Seite ein Live-Bild des Displays mit den Tasten, den Status (Alter der Werte, letzte und nächste Abfrage, Gültigkeit des Tokens) und ein Protokoll. Mit **Testwerte** lässt sich das Display ohne Token ausprobieren, es zeigt dann das Schild BEISPIEL. „Einstellungen auf Standard“ lässt WLAN, Token, Name im Netz und Zeitserver stehen, „Alles löschen“ nicht.
+
+**WLAN:** Bis zu 8 Netze lassen sich speichern, das Board nimmt das stärkste. Der ESP32 kann nur 2,4 GHz. Für das Setup-WLAN kannst du ein Passwort festlegen (8 bis 63 Zeichen). Vergessen? `BOOT` lang drücken, das Display zeigt es an.
+
+**Sicherheit:** Das Token liegt nur im Speicher des Boards. Die Seite zeigt es nie wieder an, es steht in keinem Protokoll, und keine Adresse der Schnittstelle gibt es heraus. Die Verbindung zu `api.anthropic.com` prüft das Zertifikat. Die Einstellungsseite hat kein eigenes Passwort: Wer im selben WLAN ist, kann das Token ersetzen oder löschen, aber nicht lesen. Gespeicherte WLAN-Passwörter zeigt sie ebenfalls nie an.
+
+## Hardware
+
+Gebraucht wird nur das [LILYGO T-Display-S3](https://github.com/Xinyuan-LilyGO/T-Display-S3) und ein USB-C-Datenkabel, zu verdrahten ist nichts. **Nicht geeignet** sind die Versionen AMOLED, Pro und Long, sie haben andere Displays. Die Touch-Version sollte gehen, der Touchscreen wird aber nicht benutzt.
+
+| | |
 |---|---|
-| `POST /update` | JSON der Claude-Code-Statuszeile (Content-Type `application/json`) |
-| `GET /api/state` | aktueller Stand als JSON |
-| `GET /` | Seite mit Stand, WLAN-Einrichtung und Test |
+| Chip | ESP32-S3R8, 16 MB Flash, 8 MB PSRAM |
+| Display | 1,9″-LCD, ST7789, 320 × 170 Pixel, 8-Bit-Parallelbus |
+| Daten D0 bis D7 | GPIO 39, 40, 41, 42, 45, 46, 47, 48 |
+| WR / RD / DC / CS / RST | GPIO 8 / 9 / 7 / 6 / 5 |
+| Hintergrundlicht / Display-Strom | GPIO 38 / 15 |
+| Tasten BOOT / KEY | GPIO 0 / 14 |
 
-Verwendet werden aus dem JSON: `model.display_name`, `context_window.used_percentage`, `cost.total_cost_usd`, `rate_limits.five_hour` und `rate_limits.seven_day` (je `used_percentage` und `resets_at` in Unix-Sekunden). Felder, die fehlen, behalten ihren letzten Wert.
+## Technik
 
-## Aufbau
+Der Zeichencode in `src/usage` kennt weder Arduino noch WLAN. Er schreibt in einen Bildspeicher mit 320 × 170 Punkten. Dieselben Dateien laufen auf dem Board, in den Tests am PC und als WebAssembly auf der Projektseite. Neu gezeichnet wird nur, wenn sich etwas ändert; beim Pulsieren zehnmal pro Sekunde.
 
-| Datei | Inhalt |
+Display und Tasten laufen auf dem einen Prozessorkern, WLAN, Einstellungsseite und Abfrage auf dem anderen. So bleibt die Anzeige auch während einer langsamen Abfrage flüssig.
+
+**Weg der Daten:** Entweder fragt das Board selbst (`GET https://api.anthropic.com/api/oauth/usage` mit dem Token, alle 10 Minuten, nie öfter als alle 2 Minuten; bittet der Server um eine Pause, hält es sich daran, nach Fehlern wartet es 10, 20, dann 30 Minuten), oder der PC schickt das JSON der Statuszeile:
+
+```
+curl -X POST http://claude-usage.local/update -H 'Content-Type: application/json' \
+  -d '{"model":{"display_name":"Opus"},"rate_limits":{"five_hour":{"used_percentage":22,"resets_at":1798720000},"seven_day":{"used_percentage":41,"resets_at":1799100000}}}'
+```
+
+**Datenschutz:** Vom PC kommen nur die angezeigten Werte, keine Inhalte und keine Zugangsdaten. Das Board spricht nur mit `api.anthropic.com` (mit Token) und dem Zeitserver. Die letzten Limits bleiben über einen Neustart erhalten und erscheinen dann als „Stand vor Neustart“.
+
+## Fehlersuche
+
+| Problem | Abhilfe |
 |---|---|
-| `src/main.cpp` | Start, Tasten, Takt |
-| `src/ui.cpp` | Zeichnen in einen Puffer (LovyanGFX), Helligkeit |
-| `src/usage.cpp` | JSON lesen, Stand merken |
-| `src/net.cpp` | WLAN, Setup-WLAN, Uhrzeit, Webserver |
-| `src/page.h` | Einstellungsseite |
-| `src/board.h`, `src/lgfx_config.h`, `src/button.*` | aus [esp32-retro-clock](https://github.com/H0LZH0LZ/esp32-retro-clock) |
-| `pc/` | Statuszeile für Bash und PowerShell, Testskript |
+| Kein Port zur Auswahl | `BOOT` halten, `RST` antippen, `BOOT` loslassen und erneut versuchen. Sonst ein anderes USB-Kabel nehmen, manche laden nur. |
+| Display bleibt nach der Installation dunkel | `RST` drücken oder das Board kurz abstecken. |
+| „Warte auf Werte“ | Noch kein Token eingetragen und nichts vom PC gekommen. |
+| „Token abgelehnt“ | Neues Token mit `claude setup-token` erzeugen oder den Inhalt von `~/.claude/.credentials.json` eintragen. |
+| „Token abgelaufen“ | Das Token aus `.credentials.json` gilt nur kurz. Besser ein langlebiges von `claude setup-token` nehmen oder die Statuszeile nutzen. |
+| „Pause bis …“ | Der Server möchte gerade keine Anfragen. Das Board fragt zur angezeigten Zeit wieder. |
+| Werte grau, „Stand vor … min“ | Seit 15 Minuten nichts Neues: WLAN, Token und Protokoll auf der Einstellungsseite prüfen. |
+| Statuszeile schickt nichts | `CLAUDE_USAGE_URL` auf die IP-Adresse setzen, unter Windows klappt `.local` oft nicht. |
+| `claude-usage.local` öffnet sich nicht | `BOOT` lang drücken und die angezeigte IP-Adresse im Browser eingeben. Manche Router und Gastnetze lassen `.local`-Namen nicht durch. |
+| Reset-Zeit geht um Stunden falsch | Zeitzone auf der Einstellungsseite prüfen. |
+| Das Heimnetz erscheint nicht in der Liste | Der ESP32 kann nur 2,4 GHz. Am Router prüfen, ob dieses Band eingeschaltet ist. |
+| Bildstörungen | In `src/board.h` `LCD_FREQ` auf 16000000 senken. |
+
+## Selbst bauen
+
+```
+pip install platformio==6.1.18 ziglang==0.15.2 pillow
+pio run -t upload               # Firmware bauen und aufspielen
+bash tests/run.sh               # Tests am PC
+bash tools/build_web.sh         # Projektseite, Demo, Firmware und Arduino-ZIP nach site/
+python3 tools/make_images.py    # Bilder für diese README, aus dem echten Zeichencode
+node tools/make_schnellstart.js # Schnellstart-PDFs (braucht Playwright)
+```
+
+### Aufbau
+
+| Pfad | Inhalt |
+|---|---|
+| `src/usage/` | Zeichencode ohne Hardware: `meter` Inhalt und Tasten, `canvas` Zeichenfläche, `fonts.h` Raleway, `settings.h` Einstellungen, `samples` erfundene Werte |
+| `src/` | Firmware: `main` Start, Display und Speichern, `net` WLAN, `web` Schnittstelle, `fetch` eigene Abfrage, `feed` JSON lesen, `certs.h` Stammzertifikate, `board.h` Pins |
+| `web/` | Einstellungsseite, Projektseite, ESP Web Tools, simuliertes Gerät für die Demo |
+| `emu/` | bindet den Zeichencode als WebAssembly an die Seiten an |
+| `pc/` | Statuszeile für Claude Code |
+| `tests/`, `tools/` | Tests am PC, Bau der Seiten, Schrift, Zertifikate, Bilder und PDFs |
+
+### Version
+
+Die letzte Stelle zählt von selbst: Jeder Commit mit einer Änderung an Code oder Webseite erhöht sie um eins, reine Text- und Doku-Änderungen nicht. Für einen größeren Schritt setzt man die Grundversion `FIRMWARE_VERSION` in `src/config.h` von Hand, zum Beispiel auf `0.2.0`. `python3 tools/version.py` zeigt die aktuelle Nummer.
+
+## Herkunft und Lizenzen
+
+Eigener Code: [MIT](LICENSE). Claude ist eine Marke von Anthropic; dieses Projekt ist nicht von Anthropic und wird von Anthropic nicht unterstützt.
+
+| Baustein | Wofür | Lizenz |
+|---|---|---|
+| [esp32-retro-clock](https://github.com/H0LZH0LZ/esp32-retro-clock) | WLAN, Einstellungsseite, Projektseite, Bildspeicher, Display-Einrichtung übernommen | MIT |
+| [esp32-mini-cpu](https://github.com/H0LZH0LZ/esp32-mini-cpu) | deutsche Fassung der Browser-Installation | MIT |
+| [LovyanGFX](https://github.com/lovyan03/LovyanGFX) | Ansteuerung des Displays | FreeBSD |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson) | JSON lesen | MIT |
+| [Arduino-ESP32](https://github.com/espressif/arduino-esp32) | Grundlage der Firmware | LGPL 2.1 |
+| [ESP Web Tools](https://github.com/esphome/esp-web-tools) | Installation im Browser, übersetzt | Apache 2.0 |
+| [Raleway](https://github.com/impallari/Raleway) | Schrift auf Display, Webseiten und Schnellstart | SIL OFL 1.1 |
+| [Mozilla CA](https://wiki.mozilla.org/CA) | Stammzertifikate für HTTPS | MPL 2.0 |
+| Anthropic | Datenquelle: Nutzung des eigenen Claude-Kontos (nicht öffentlich beschrieben) | – |
+| [pool.ntp.org](https://www.ntppool.org/) | Uhrzeit | – |
+
+Nur als Idee und Vorbild für das Aussehen, ohne Code zu übernehmen: [Clawdmeter](https://github.com/HermannBjorgvin/Clawdmeter) (keine Lizenz angegeben), codeMeter, Claude TV.

@@ -28,6 +28,9 @@ SHOTS = {
     "display-en": (0, 1, 0, 0, 0),
     "remaining-en": (0, 1, 1, 0, 0),
     "setup-en": (5, 1, 0, 0, 0),
+    "almost-full-en": (1, 1, 0, 0, 0),
+    "limit-en": (2, 1, 0, 0, 0),
+    "old-en": (3, 1, 0, 0, 0),
 }
 
 

@@ -2,7 +2,7 @@
 
 Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 
-**Stand (2026-12-26):** Firmware mit eigener Abfrage per Token und `/update` vom PC, Einstellungsseite, Demo (WebAssembly), Projektseite, Schnellstart-PDFs und ZIP für die Arduino IDE gebaut und am PC geprüft (Tests, Chromium). READMEs folgen. **Noch nicht am Board getestet.** Diesen Stand nach jedem Schritt aktualisieren.
+**Stand (2026-12-26):** Firmware mit eigener Abfrage per Token und `/update` vom PC, Einstellungsseite, Demo (WebAssembly), Projektseite, Schnellstart-PDFs und ZIP für die Arduino IDE gebaut und am PC geprüft (Tests, Chromium), READMEs Deutsch und Englisch. **Noch nicht am Board getestet.** Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 - Wie Firmware, Projektseite, Demo und READMEs gebaut werden sollen, steht im Bauplan [`STARTAUFTRAG.md`](STARTAUFTRAG.md).
