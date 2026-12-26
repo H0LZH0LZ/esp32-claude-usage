@@ -56,8 +56,8 @@ void poll() {
   show(cu::Fetch::Busy);
   WiFiClientSecure tls;
   tls.setCACert(ROOT_CERTS);
-  tls.setTimeout(20);
   HTTPClient http;
+  http.setConnectTimeout(15000);
   http.setTimeout(20000);
   http.setReuse(false);
   int code = -1;

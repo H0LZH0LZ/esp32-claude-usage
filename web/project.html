@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude-Nutzungsanzeige</title>
+<meta name="description" content="Claude-Nutzungsanzeige für das LILYGO T-Display-S3: Limits von Session und Woche in Prozent, auch ohne PC – live im Browser ausprobieren und direkt installieren.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23060608'/%3E%3Crect x='6' y='9' width='20' height='5' rx='2.5' fill='%23332a26'/%3E%3Crect x='6' y='9' width='9' height='5' rx='2.5' fill='%23ffce96'/%3E%3Crect x='6' y='18' width='20' height='5' rx='2.5' fill='%23332a26'/%3E%3Crect x='6' y='18' width='15' height='5' rx='2.5' fill='%23ff8c2e'/%3E%3C/svg%3E">
+<script>
+/* Kopf-Skript: Darstellung, Sprache und Menüzustand vor dem ersten Zeichnen setzen.
+   Alle Seiten auf h0lzh0lz.github.io teilen sich einen localStorage → Präfix KEY. */
+var KEY = 'claudeusage.';
+(function () {
+  var d = document.documentElement;
+  try {
+    var t = localStorage.getItem(KEY + 'theme');
+    if (t === 'light' || t === 'dark') { d.setAttribute('data-theme', t); d.style.colorScheme = t; }
+  } catch (e) {}
+  try {
+    var m = /[?&]lang=(de|en)(&|$)/.exec(location.search), l = m ? m[1] : null;
+    if (!l) { l = localStorage.getItem(KEY + 'lang'); }
+    if (l !== 'de' && l !== 'en') { l = /^de/i.test(navigator.language || '') ? 'de' : 'en'; }
+    d.lang = l;
+  } catch (e) { d.lang = 'de'; }
+  try { if (localStorage.getItem(KEY + 'navoff') === '1') { d.classList.add('navoff'); } } catch (e) {}
+})();
+</script>
+<style>
+@font-face{font-family:'Raleway';src:url(demo/font.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* ---------- Farben (ausschließlich über Variablen) ---------- */
+:root{
+ --rad:4px;
+ --bg:#f2f2f5;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#e3e3e8;--hov:#e9e9ee;
+ --acc:#b4530a;--accfg:#fff;
+ --ok:#1e7e34;--okbg:#e5f2e8;--warn:#c2410c;--warnbg:#fbece4;--err:#c62828;--errbg:#fbe9e9;
+ --sans:'Raleway',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+ --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --hh:64px;--nw:280px;
+ --sat:env(safe-area-inset-top,0px);--sal:env(safe-area-inset-left,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
+ --acc:#ff8c2e;--accfg:#000;
+ --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}}
+:root[data-theme="dark"]{
+ --bg:#000;--card:#1c1c1e;--card2:#000;--fg:#fff;--mute:#d0d0d6;--line:#2c2c2e;--hov:#2c2c2e;
+ --acc:#ff8c2e;--accfg:#000;
+ --ok:#30d158;--okbg:rgba(48,209,88,.14);--warn:#ff9f0a;--warnbg:rgba(255,159,10,.14);--err:#ff6b6b;--errbg:rgba(255,107,107,.14)}
+
+/* ---------- Grundlagen ---------- */
+*{box-sizing:border-box}
+html{background:var(--card)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);
+ font:300 16px/1.45 var(--sans);letter-spacing:.01em;font-variant-numeric:lining-nums;
+ -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;-webkit-text-size-adjust:100%;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+b,strong{font-weight:600}
+a{color:var(--acc)}
+html[lang="de"] [data-l="en"],html[lang="en"] [data-l="de"]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}
+/* Fokusrahmen nur bei Tastaturbedienung (body.kbd) */
+:focus{outline:none}
+body.kbd :focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+button,select,input{font:inherit;color:inherit}
+
+/* ---------- Fortschrittsbalken ---------- */
+#prog{position:fixed;top:var(--sat);left:0;right:0;height:3px;background:var(--acc);transform:scaleX(0);
+ transform-origin:0 0;z-index:36;pointer-events:none}
+
+/* ---------- Menüknopf ---------- */
+#menuBtn{position:fixed;top:calc(10px + var(--sat));left:calc(10px + var(--sal));z-index:60;width:44px;height:44px;
+ display:flex;align-items:center;justify-content:center;border:0;border-radius:var(--rad);background:transparent;
+ color:var(--fg);font-size:22px;line-height:1;cursor:pointer}
+#menuBtn:hover{background:var(--hov)}
+
+/* ---------- Menü ---------- */
+#nav{position:fixed;left:0;top:0;bottom:0;z-index:50;width:min(78vw,280px);overflow-y:auto;overscroll-behavior:contain;
+ background:var(--card);border-right:1px solid var(--line);
+ padding:calc(64px + var(--sat)) 12px calc(24px + env(safe-area-inset-bottom)) calc(12px + var(--sal));
+ transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s}
+html.navopen #nav{transform:none;visibility:visible}
+.navopt{margin:0 4px 14px}
+.navopt label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.navopt select{width:100%;min-height:44px;font-size:16px;padding:0 10px;background:var(--card2);color:var(--fg);
+ border:1px solid var(--line);border-radius:var(--rad)}
+#nav h3{margin:18px 4px 6px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;font-weight:600;
+ text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+#nav a{display:flex;align-items:center;min-height:44px;padding:6px 10px;border-radius:var(--rad);color:var(--fg);
+ text-decoration:none;font-weight:400;font-size:15px}
+#nav a:hover{background:var(--hov)}
+#nav .navh{display:flex;align-items:center}
+#nav .navh a{flex:1;min-width:0}
+#nav .subnav a{min-height:34px;padding:4px 10px 4px 28px;font-size:14px;color:var(--mute)}
+#nav a.cur{background:var(--hov);color:var(--acc)}
+/* Unterkapitel falten: nur das Kapitel der Lesestelle offen, Pfeil zum Öffnen von Hand */
+.navc{flex:none;width:44px;height:44px;border:0;border-radius:var(--rad);background:transparent;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;color:var(--acc)}
+.navc:hover{background:var(--hov)}
+.navc::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .2s}
+.navg.open .navc::before{transform:rotate(45deg)}
+.navg:not(.open) .subnav{display:none}
+#shade{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.35);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+html.navopen #shade{opacity:1;visibility:visible}
+
+/* ---------- Inhalt ---------- */
+main{max-width:640px;margin:0 auto;padding:80px 16px 24px}
+@media (min-width:1000px){main{max-width:760px}}
+/* Kopfleiste */
+main>h1{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;margin:0;
+ height:calc(var(--hh) + var(--sat));padding:var(--sat) 60px 0 calc(68px + var(--sal));
+ background:var(--card);border-bottom:1px solid var(--line);font-weight:600;font-size:clamp(13px,4.4vw,17px);letter-spacing:.01em}
+main>h1::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:calc(var(--sat) + 50vh);background:var(--card)}
+main>h1 .ttl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Gruppen */
+.grp>h2{display:flex;align-items:center;gap:10px;min-height:52px;margin:0;padding:0 2px;font-size:18px;font-weight:700;
+ scroll-margin-top:calc(var(--hh) + var(--sat))}
+h1 .ver{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-size:12px;font-weight:600;letter-spacing:.02em;vertical-align:2px}
+.grp>h2 .num{color:var(--mute);font-weight:600;min-width:18px}
+.grp>section{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);margin:0 0 20px;padding:6px 16px}
+h2.coll{cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:var(--rad)}
+h2.coll:hover{background:var(--hov)}
+h2.coll::after{content:"";margin-left:auto;margin-right:12px;width:8px;height:8px;border:solid var(--acc);border-width:0 2px 2px 0;
+ transform:rotate(-135deg) translate(-2px,-2px);transition:transform .2s}
+.grp.closed>h2.coll::after{transform:rotate(45deg)}
+.grp.closed>section{display:none}
+#allBtn{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line);
+ border-radius:var(--rad);background:var(--card);color:var(--acc);font:600 13px var(--sans);cursor:pointer;white-space:nowrap}
+#allBtn:hover{background:var(--hov)}
+#allBtn svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:360px){#allBtn{width:44px;justify-content:center;padding:0}#allBtn .tx{display:none}}
+
+/* Projektkasten: laufende Anzeige neben dem Text */
+.intro{padding:0!important}
+.hero{padding:24px;border-top:4px solid var(--acc)}
+.hero p{margin:0 0 10px}
+.hero .lead{margin-top:18px}
+.hero .ht{font-size:26px;font-weight:700;line-height:1.2;text-wrap:balance}
+/* Bühne: eine Anzeige groß, die übrigen liegen seitlich daneben; Wischen, Pfeile und Punkte wie bei der Oszilloskop-Uhr */
+.shows{display:grid;max-width:620px;margin:0 auto;overflow:hidden;border-radius:12px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.shows.drag{cursor:grabbing}
+.shows figure{grid-area:1/1;margin:0;text-align:center;transition:transform .32s cubic-bezier(.25,.7,.3,1)}
+.shows.drag figure,.shows figure.jump{transition:none}
+.shows canvas{display:block;width:100%;height:auto;aspect-ratio:320/170;padding:8px;background:#060608;border-radius:12px;box-shadow:inset 0 0 0 1px #2a2a2e}
+.shows figcaption{margin-top:10px;font-size:15px;line-height:1.4;color:var(--mute)}
+.shows figcaption b{display:block;font-size:18px;color:var(--fg)}
+.dots{display:flex;align-items:center;justify-content:center;margin:4px auto 8px}
+.dots button{min-width:0;width:44px;height:44px;padding:0;border:0;border-radius:var(--rad);background:transparent;color:var(--fg);font-size:26px;line-height:1;cursor:pointer}
+.dots button:hover{background:var(--hov)}
+.dots .dot{display:flex;align-items:center;justify-content:center;flex:0 1 44px}
+.dots .dot::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute);opacity:.35}
+.dots .dot[aria-current="true"]::before{width:12px;height:12px;background:var(--acc);opacity:1}
+.hero .go{text-align:center;margin:0}
+.demobtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:8px;padding:8px 18px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:600;text-decoration:none}
+.hero .go{display:flex;flex-wrap:wrap;gap:0 10px;justify-content:center}.demobtn.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line);font-size:16px;cursor:pointer}
+.demobtn:hover{filter:brightness(1.1)}
+.demobtn.sec:hover{background:var(--hov);filter:none}
+@media (max-width:640px){.hero{padding:20px 16px}.shows canvas{padding:5px}}
+
+/* Kacheln „Links & Dokumente“ */
+section.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:none!important;border:0!important;padding:0!important}
+a.row{display:flex;align-items:center;gap:10px;min-height:76px;padding:10px 14px;background:var(--card);border:1px solid var(--line);
+ border-left:4px solid var(--acc);border-radius:var(--rad);color:var(--fg);text-decoration:none}
+a.row:hover{background:var(--hov)}
+a.row .t{display:block;font-weight:700;font-size:15px;line-height:1.25}
+a.row small.note{display:block;font-size:12.5px;color:var(--mute);font-weight:400;margin-top:3px;line-height:1.35}
+a.row::after{content:"›";margin-left:auto;color:var(--acc);font-size:22px;font-weight:400;line-height:1}
+
+/* Fließtext */
+.doc{font-size:15px;line-height:1.5}
+.doc p,.doc ul,.doc ol{margin:10px 0}
+.doc ul,.doc ol{padding-left:22px}
+.doc li{margin:4px 0}
+.doc h3{font-size:16px;font-weight:700;margin:34px 0 10px;padding-left:10px;border-left:3px solid var(--acc);line-height:1.3;
+ scroll-margin-top:calc(120px + var(--sat))}
+.doc>:first-child,.doc>div>h3:first-child{margin-top:16px}
+.doc h4{font-size:15px;font-weight:600;margin:22px 0 6px}
+.doc h3 .num{color:var(--mute);margin-right:6px;font-weight:600}
+.doc p,.doc li,.doc td{overflow-wrap:break-word}
+.tw{overflow-x:auto;margin:12px 0;-webkit-overflow-scrolling:touch}
+.doc table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+.doc th{background:var(--card2);font-weight:600;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.doc td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.doc code{font:13px var(--mono);background:var(--card2);padding:1px 5px;border-radius:var(--rad);overflow-wrap:anywhere}
+.doc pre{font:13px/1.45 var(--mono);background:var(--card2);padding:12px;border-radius:var(--rad);overflow-x:auto;margin:12px 0}
+.doc pre code{padding:0;background:none}
+.doc .note,.doc .warn{background:var(--card2);border-left:3px solid var(--acc);border-radius:var(--rad);padding:10px 12px;margin:12px 0;font-size:14px}
+.doc .warn{border-left-color:var(--warn)}
+.doc .warn>b:first-child{color:var(--warn)}
+.step{display:flex;gap:10px;margin:12px 0;align-items:flex-start}
+.step b.n{flex:none;width:24px;height:24px;border-radius:var(--rad);background:var(--acc);color:var(--accfg);display:flex;
+ align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-top:1px}
+.step>div{flex:1;min-width:0}
+.step~:is(figure,.note,.warn,.tw,pre,.flash):has(~.step){margin-left:34px}
+.doc figure{margin:16px 0}
+.doc figure img{display:block;max-width:100%;height:auto;margin:0 auto;border-radius:var(--rad)}
+.doc figure img[src$=".svg"]{background:#fff}
+.doc figcaption{font-size:12.5px;color:var(--mute);text-align:center;margin-top:6px}
+kbd{font:12.5px var(--mono);background:var(--card2);border:1px solid var(--line);border-bottom-width:2px;border-radius:var(--rad);padding:1px 6px;white-space:nowrap}
+.mono{font-family:var(--mono);font-size:.9em}
+.hl{background:var(--hov)!important;transition:background .3s}
+@media (max-width:600px){
+ .tw{overflow:visible}
+ .doc table,.doc tbody,.doc tr,.doc td{display:block;width:auto}
+ .doc thead{display:none}
+ .doc tr{border-bottom:1px solid var(--line);padding:8px 0}
+ .doc td{border:0;padding:2px 0}
+ .doc td:first-child{font-weight:600}
+ .doc td:not(:first-child)::before{content:attr(data-th);display:block;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-top:4px}
+ .doc pre{white-space:pre-wrap;word-break:break-word}
+ .step~:is(figure,.note,.warn,.tw,pre,.flash):has(~.step){margin-left:0}
+}
+
+/* Browser-Installation */
+.flash{margin:12px 0}
+esp-web-install-button{display:block}
+.flashbtn{min-height:44px;padding:0 20px;border:0;border-radius:var(--rad);background:var(--acc);color:var(--accfg);font-weight:700;font-size:15px;cursor:pointer}
+.flashbtn:hover{filter:brightness(1.1)}
+.msg{display:block;padding:10px 12px;border-radius:var(--rad);border-left:3px solid var(--acc);background:var(--card2);font-size:14px}
+.msg.warn{border-left-color:var(--warn);background:var(--warnbg)}
+/* Fußzeile */
+footer.copy{text-align:center;font-size:12px;color:var(--mute);opacity:.7;padding:8px 16px 28px}
+
+/* ---------- Ab 1100 px: Menü fest links ---------- */
+@media (min-width:1100px){
+ #nav{top:calc(var(--hh) + var(--sat));width:var(--nw);z-index:25;padding:16px 12px 24px calc(12px + var(--sal));transform:none;visibility:visible}
+ html.navoff #nav{transform:translateX(-105%);visibility:hidden}
+ #shade{display:none}
+ main{max-width:none;margin:0 0 0 var(--nw);padding:80px 40px 40px;transition:margin-left .25s}
+ main>:not(h1){max-width:900px;margin-left:auto;margin-right:auto}
+ footer.copy{margin-left:var(--nw);transition:margin-left .25s}
+ html.navoff main,html.navoff footer.copy{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- Druckansicht ---------- */
+@media print{
+ :root,:root[data-theme]{--bg:#fff;--card:#fff;--card2:#f2f2f5;--fg:#000;--mute:#38383d;--line:#d0d0d6;--hov:#e9e9ee;--acc:#5f6368;--accfg:#fff;--warn:#c2410c;--warnbg:#fbece4}
+ html,body{background:#fff}
+ body{padding:0}
+ #prog,#menuBtn,#nav,#shade,#allBtn,.dots,.flash,.demobtn,.navc{display:none!important}
+ main,html.navoff main{margin:0!important;padding:0!important;max-width:none}
+ main>h1{position:static;height:auto;padding:0 0 12px;border:0;font-size:22px}
+ main>h1::before{display:none}
+ .grp>section{display:block!important;break-inside:auto}
+ .grp>h2{break-after:avoid}
+ h2.coll::after{display:none}
+ .doc h3{break-after:avoid}
+ figure,.note,.warn,tr{break-inside:avoid}
+ a.row{min-height:0}
+ footer.copy{margin:0}
+}
+.lh{grid-column:1/-1;margin:10px 0 -4px;font-size:12.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="prog" aria-hidden="true"></div>
+<button id="menuBtn" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menü / Menu">☰</button>
+
+<nav id="nav" aria-hidden="true" aria-label="Menü / Menu">
+ <div class="navopt">
+  <label for="sLang">Sprache / Language</label>
+  <select id="sLang"><option value="de">Deutsch</option><option value="en">English</option></select>
+ </div>
+ <div class="navopt">
+  <label for="sTheme">Darstellung / Appearance</label>
+  <select id="sTheme"><option value="auto">Automatisch</option><option value="light">Hell</option><option value="dark">Dunkel</option></select>
+ </div>
+ <h3><span data-l="de">Abschnitte</span><span data-l="en">Sections</span></h3>
+ <a href="#projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span></a>
+ <a href="#links"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></a>
+ <a href="#ueberblick"><span data-l="de">Überblick</span><span data-l="en">Overview</span></a>
+ <a href="#hardware"><span data-l="de">Hardware</span><span data-l="en">Hardware</span></a>
+ <a href="#installation"><span data-l="de">Installation</span><span data-l="en">Installation</span></a>
+ <a href="#bedienung"><span data-l="de">Bedienung</span><span data-l="en">Operation</span></a>
+ <a href="#technik"><span data-l="de">Technik</span><span data-l="en">How it works</span></a>
+ <a href="#fehler"><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></a>
+ <a href="#herkunft"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></a>
+</nav>
+
+<main>
+ <h1><span class="ttl"><span data-l="de">Claude-Nutzungsanzeige</span><span data-l="en">Claude usage display</span><span class="ver">v__VERSION__</span></span></h1>
+
+ <div class="grp" id="g-projekt">
+  <h2 id="projekt"><span data-l="de">Projekt</span><span data-l="en">Project</span>
+   <button id="allBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="allIc" d="M4 3l4 4 4-4M4 9l4 4 4-4"/></svg><span class="tx"></span></button>
+  </h2>
+  <section class="intro">
+   <div class="hero">
+    <div class="shows" id="shows" tabindex="0" role="group">
+     <figure><canvas data-scene="0" width="320" height="170" role="img" aria-label="Display"></canvas>
+      <figcaption data-l="de"><b>Wenig verbraucht</b>Helles Orange, Reset mit Uhrzeit und Countdown</figcaption><figcaption data-l="en"><b>Little used</b>Light orange, reset with time and countdown</figcaption></figure>
+     <figure><canvas data-scene="1" width="320" height="170" role="img" aria-label="Display"></canvas>
+      <figcaption data-l="de"><b>Fast voll</b>Je mehr verbraucht, desto dunkler das Orange</figcaption><figcaption data-l="en"><b>Almost full</b>The more is used, the darker the orange</figcaption></figure>
+     <figure><canvas data-scene="2" width="320" height="170" role="img" aria-label="Display"></canvas>
+      <figcaption data-l="de"><b>Limit erreicht</b>Ab 90 % pulsiert der Balken langsam</figcaption><figcaption data-l="en"><b>Limit reached</b>From 90 % the bar slowly pulses</figcaption></figure>
+     <figure><canvas data-scene="3" width="320" height="170" role="img" aria-label="Display"></canvas>
+      <figcaption data-l="de"><b>Alte Werte</b>Grau, sobald die Werte älter als 15 Minuten sind</figcaption><figcaption data-l="en"><b>Old values</b>Grey once the values are older than 15 minutes</figcaption></figure>
+     <figure><canvas data-scene="4" width="320" height="170" role="img" aria-label="Display"></canvas>
+      <figcaption data-l="de"><b>Noch keine Werte</b>Das Display sagt, was zu tun ist</figcaption><figcaption data-l="en"><b>No values yet</b>The display tells you what to do</figcaption></figure>
+    </div>
+    <div class="dots" id="dots"><button type="button" id="prev">‹</button><button type="button" id="next">›</button></div>
+    <p class="msg warn" id="noView" hidden></p>
+    <div class="lead">
+    <p class="ht"><span data-l="de">Wie viel von Claude ist noch übrig?</span><span data-l="en">How much Claude is left?</span></p>
+    <p data-l="de">Ein LILYGO T-Display-S3 auf dem Schreibtisch zeigt die Limits deines Claude-Abos: die 5-Stunden-Session und die Woche, jeweils mit Prozent und Zeit bis zum Reset. Das Board holt die Werte selbst über das WLAN, auch wenn der PC aus ist. Wer Claude Code nutzt, kann sie zusätzlich über die Statuszeile schicken. Die Anzeigen hier laufen mit demselben Zeichencode wie das Board, mit erfundenen Werten.</p>
+    <p data-l="en">A LILYGO T-Display-S3 on your desk shows the limits of your Claude plan: the 5-hour session and the week, each with percent and time until the reset. The board fetches the values itself over Wi-Fi, even while the PC is off. If you use Claude Code, its status line can send them as well. The displays here run the same drawing code as the board, with made-up values.</p>
+    <p class="note" data-l="de">Ein privates Bastelprojekt, kein Produkt von Anthropic.</p>
+    <p class="note" data-l="en">A private hobby project, not a product of Anthropic.</p>
+    </div>
+    <p class="go"><button type="button" class="demobtn sec" id="secs" aria-pressed="false"></button></p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="links" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Links &amp; Dokumente</span><span data-l="en">Links &amp; documents</span></h2>
+  <section class="tiles">
+   <a class="row" href="demo/" target="_blank" rel="noopener"><span><span class="t">Demo</span><small class="note"><span data-l="de">Einstellungsseite und Display im Browser ausprobieren, ohne Board</span><span data-l="en">Try the settings page and display in the browser, no board needed</span></small></span></a>
+   <a class="row" data-l="de" href="https://github.com/H0LZH0LZ/esp32-claude-usage" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note">Quellcode und Anleitung</small></span></a>
+   <a class="row" data-l="en" href="https://github.com/H0LZH0LZ/esp32-claude-usage/blob/main/README.en.md" target="_blank" rel="noopener"><span><span class="t">GitHub</span><small class="note">Source code and guide</small></span></a>
+   <a class="row" data-l="de" href="Schnellstart.pdf" target="_blank"><span><span class="t">Schnellstart (PDF)</span><small class="note">Zwei Seiten A4 zum Ausdrucken</small></span></a>
+   <a class="row" data-l="en" href="Quick-start.pdf" target="_blank"><span><span class="t">Quick start (PDF)</span><small class="note">Two A4 pages for printing</small></span></a>
+   <p class="lh"><span data-l="de">Installieren</span><span data-l="en">Install</span></p>
+   <a class="row" href="#installation"><span><span class="t"><span data-l="de">Im Browser</span><span data-l="en">In the browser</span></span><small class="note"><span data-l="de">Fertige Firmware mit Chrome oder Edge aufspielen</span><span data-l="en">Install the ready-made firmware with Chrome or Edge</span></small></span></a>
+   <a class="row" data-l="de" href="#arduino"><span><span class="t">Arduino IDE</span><small class="note">ZIP laden, öffnen, hochladen</small></span></a>
+   <a class="row" data-l="en" href="#arduino-en"><span><span class="t">Arduino IDE</span><small class="note">Get the ZIP, open it, upload</small></span></a>
+   <a class="row" data-l="de" href="#platformio"><span><span class="t">PlatformIO</span><small class="note">Mit einem Befehl bauen und aufspielen</small></span></a>
+   <a class="row" data-l="en" href="#platformio-en"><span><span class="t">PlatformIO</span><small class="note">Build and upload with one command</small></span></a>
+   <p class="lh"><span data-l="de">Vorbilder und Quellen</span><span data-l="en">Inspiration and sources</span></p>
+   <a class="row" href="https://github.com/HermannBjorgvin/Clawdmeter" target="_blank" rel="noopener"><span><span class="t">Clawdmeter</span><small class="note"><span data-l="de">Idee: Nutzungsanzeige, auch für dieses Board; Aufbau der Abfrage</span><span data-l="en">Idea: usage display, also for this board; how to query the usage</span></small></span></a>
+   <a class="row" href="https://code.claude.com/docs/en/statusline" target="_blank" rel="noopener"><span><span class="t"><span data-l="de">Statuszeile von Claude Code</span><span data-l="en">Claude Code status line</span></span><small class="note"><span data-l="de">Offizielle Beschreibung der Werte, die der PC schickt</span><span data-l="en">Official description of the values the PC sends</span></small></span></a>
+   <a class="row" href="https://github.com/H0LZH0LZ/esp32-claude-usage/blob/main/STARTAUFTRAG.md" target="_blank" rel="noopener"><span><span class="t"><span data-l="de">Startauftrag</span><span data-l="en">Project brief</span></span><small class="note"><span data-l="de">Was geplant war</span><span data-l="en">What was planned (German)</span></small></span></a>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="ueberblick" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">1</span><span data-l="de">Überblick</span><span data-l="en">Overview</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<ul><li><b>Session (5 Stunden) und Woche</b> mit Prozent, Balken, Uhrzeit des Resets und Countdown</li><li><b>Verbraucht oder übrig</b> per Taste umschaltbar</li><li><b>Ohne PC:</b> Das Board fragt die Werte alle 10 Minuten selbst ab, mit einem Token, das du einmal einträgst</li><li><b>Mit Claude Code:</b> Die Statuszeile schickt nach jeder Antwort die Werte, dazu Modell, Kontext und Kosten</li><li><b>Alte Werte</b> werden grau, Probleme wie ein abgelaufenes Token stehen auf dem Display</li><li><b>Helligkeit</b> einstellbar, auf Wunsch nachts dunkler</li><li><b>Deutsch und Englisch</b> auf Display und Einstellungsseite</li></ul>
+   </div>
+   <div data-l="en">
+<ul><li><b>Session (5 hours) and week</b> with percent, bar, reset time and countdown</li><li><b>Used or left</b>, switched by a button</li><li><b>Without a PC:</b> the board fetches the values itself every 10 minutes, with a token you enter once</li><li><b>With Claude Code:</b> the status line sends the values after every answer, plus model, context and cost</li><li><b>Old values</b> turn grey, problems like an expired token are shown on the display</li><li><b>Brightness</b> adjustable, dimmer at night if you like</li><li><b>German and English</b> on the display and the settings page</li></ul>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="hardware" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">2</span><span data-l="de">Hardware</span><span data-l="en">Hardware</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<p>Gebraucht wird nur das <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a> mit 1,9″-LCD (nicht die AMOLED-, Pro- oder Long-Version). Nichts ist zu verkabeln, zum Einstecken genügt ein USB-C-Netzteil.</p><div class="tw"><table><thead><tr><th>Funktion</th><th>GPIO</th></tr></thead><tbody>
+<tr><td data-th="Funktion">Display, Daten D0–D7</td><td data-th="GPIO">39, 40, 41, 42, 45, 46, 47, 48</td></tr>
+<tr><td data-th="Funktion">Display, Steuerung</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
+<tr><td data-th="Funktion">Hintergrundlicht, Display-Strom</td><td data-th="GPIO">38, 15</td></tr>
+<tr><td data-th="Funktion">Tasten</td><td data-th="GPIO">BOOT 0, KEY 14</td></tr>
+</tbody></table></div>
+   </div>
+   <div data-l="en">
+<p>All you need is the <a href="https://github.com/Xinyuan-LilyGO/T-Display-S3" target="_blank" rel="noopener">LILYGO T-Display-S3</a> with the 1.9″ LCD (not the AMOLED, Pro or Long version). No wiring, a USB-C power supply is enough.</p><div class="tw"><table><thead><tr><th>Function</th><th>GPIO</th></tr></thead><tbody>
+<tr><td data-th="Function">Display, data D0–D7</td><td data-th="GPIO">39, 40, 41, 42, 45, 46, 47, 48</td></tr>
+<tr><td data-th="Function">Display, control</td><td data-th="GPIO">WR 8, RD 9, DC 7, CS 6, RST 5</td></tr>
+<tr><td data-th="Function">Backlight, display power</td><td data-th="GPIO">38, 15</td></tr>
+<tr><td data-th="Function">Buttons</td><td data-th="GPIO">BOOT 0, KEY 14</td></tr>
+</tbody></table></div>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="installation" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">3</span><span data-l="de">Installation</span><span data-l="en">Installation</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<h3>Im Browser</h3>
+<div class="step"><b class="n">1</b><div>Diese Seite in <b>Chrome oder Edge am Computer</b> öffnen.</div></div>
+<div class="step"><b class="n">2</b><div>Das Board mit einem USB-C-<b>Datenkabel</b> anschließen.</div></div>
+<div class="step"><b class="n">3</b><div>Auf <b>Firmware installieren</b> klicken und den Port wählen (meist „USB JTAG/serial debug unit“).</div></div>
+<div class="flash"><esp-web-install-button manifest="manifest.json">
+ <button slot="activate" type="button" class="flashbtn">Firmware installieren</button>
+ <span slot="unsupported" class="msg warn">Dieser Browser unterstützt kein Web Serial. Bitte Chrome oder Edge am Computer verwenden.</span>
+ <span slot="not-allowed" class="msg warn">Die Installation geht nur über HTTPS oder localhost.</span>
+</esp-web-install-button></div>
+<div class="step"><b class="n">4</b><div>Beim ersten Mal das Löschen des Geräts bestätigen. Bei einem Update <b>nicht</b> löschen, dann bleiben WLAN, Token und Einstellungen erhalten.</div></div>
+<div class="step"><b class="n">5</b><div>Zum Schluss <kbd>RST</kbd> drücken.</div></div>
+<h3 id="arduino">Mit der Arduino IDE</h3>
+<div class="step"><b class="n">1</b><div><a href="arduino/ClaudeUsage.zip" download>ClaudeUsage.zip</a> herunterladen und entpacken.</div></div>
+<div class="step"><b class="n">2</b><div>Im <b>Boardverwalter</b> „esp32 by Espressif“ installieren (geprüft mit 3.3.12), im <b>Bibliotheksverwalter</b> <b>LovyanGFX</b> 1.3.1 und <b>ArduinoJson</b> 7.2.1.</div></div>
+<div class="step"><b class="n">3</b><div><code>ClaudeUsage/ClaudeUsage.ino</code> öffnen, Board <b>LilyGo T-Display-S3</b> wählen, <b>USB CDC On Boot</b> auf „Enabled“ stellen und hochladen.</div></div>
+<h3 id="platformio">Mit PlatformIO</h3>
+<p>Für eigene Änderungen. Bibliotheken und Compiler lädt PlatformIO beim ersten Bauen selbst.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-claude-usage
+cd esp32-claude-usage
+pio run -t upload</code></pre>
+<h3>WLAN einrichten</h3>
+<div class="step"><b class="n">1</b><div>Das Handy mit dem WLAN <b>Claude-Usage</b> verbinden. Ab Werk ist es ohne Passwort.</div></div>
+<div class="step"><b class="n">2</b><div>Die Einstellungsseite öffnet sich meist von selbst, sonst <code>http://192.168.4.1</code> aufrufen.</div></div>
+<div class="step"><b class="n">3</b><div>Unter <b>WLAN</b> das eigene Netz suchen, antippen, Passwort eingeben und speichern.</div></div>
+<div class="step"><b class="n">4</b><div>Danach liegt die Seite im Heimnetz unter <code>http://claude-usage.local</code>. Klappt das nicht, zeigt <kbd>BOOT</kbd> lang die IP-Adresse.</div></div>
+<p>Das Board merkt sich bis zu 8 Netze und nimmt das stärkste.</p>
+<h3>Werte ohne PC: Token eintragen</h3>
+<div class="step"><b class="n">1</b><div>Am PC mit installiertem Claude Code im Terminal <code>claude setup-token</code> ausführen und anmelden.</div></div>
+<div class="step"><b class="n">2</b><div>Das angezeigte Token (beginnt mit <code>sk-ant-oat</code>) auf der Einstellungsseite unter <b>Werte von Claude</b> einfügen und speichern.</div></div>
+<div class="step"><b class="n">3</b><div>Nach wenigen Sekunden stehen die Limits auf dem Display. Danach fragt das Board alle 10 Minuten.</div></div>
+<p>Lehnt der Server dieses Token ab, geht auch der ganze Inhalt von <code>~/.claude/.credentials.json</code>. Das Token darin gilt aber nur einige Stunden; das Board erneuert es nicht, weil sonst die Anmeldung am PC ungültig würde.</p>
+<div class="note">Die Abfrage nutzt dieselbe Adresse wie die Anzeige <code>/usage</code> in Claude Code. Anthropic hat sie nicht öffentlich beschrieben, sie kann sich ändern.</div>
+<h3>Werte vom PC: Statuszeile</h3>
+<p>Claude Code ruft nach jeder Antwort seine Statuszeile auf. Das Skript <code>pc/statusline.sh</code> (Windows: <code>pc/statusline.ps1</code>) zeigt sie wie gewohnt an und schickt die Werte an das Board. Die Einstellungsseite zeigt unter <b>PC verbinden</b>, was in <code>~/.claude/settings.json</code> gehört. Eine schon vorhandene Statuszeile läuft weiter, wenn ihr Befehl in <code>CLAUDE_USAGE_NEXT</code> steht.</p>
+   </div>
+   <div data-l="en">
+<h3>In the browser</h3>
+<div class="step"><b class="n">1</b><div>Open this page in <b>Chrome or Edge on a computer</b>.</div></div>
+<div class="step"><b class="n">2</b><div>Connect the board with a USB-C <b>data cable</b>.</div></div>
+<div class="step"><b class="n">3</b><div>Click <b>Install firmware</b> and choose the port (usually “USB JTAG/serial debug unit”).</div></div>
+<div class="flash"><esp-web-install-button manifest="manifest.json">
+ <button slot="activate" type="button" class="flashbtn">Install firmware</button>
+ <span slot="unsupported" class="msg warn">This browser does not support Web Serial. Please use Chrome or Edge on a computer.</span>
+ <span slot="not-allowed" class="msg warn">Installing only works over HTTPS or on localhost.</span>
+</esp-web-install-button></div>
+<div class="step"><b class="n">4</b><div>The first time, confirm erasing the device. For an update do <b>not</b> erase, then Wi-Fi, token and settings are kept.</div></div>
+<div class="step"><b class="n">5</b><div>Finally press <kbd>RST</kbd>.</div></div>
+<h3 id="arduino-en">With the Arduino IDE</h3>
+<div class="step"><b class="n">1</b><div>Download <a href="arduino/ClaudeUsage.zip" download>ClaudeUsage.zip</a> and unpack it.</div></div>
+<div class="step"><b class="n">2</b><div>In the <b>Boards Manager</b> install “esp32 by Espressif” (checked with 3.3.12), in the <b>Library Manager</b> <b>LovyanGFX</b> 1.3.1 and <b>ArduinoJson</b> 7.2.1.</div></div>
+<div class="step"><b class="n">3</b><div>Open <code>ClaudeUsage/ClaudeUsage.ino</code>, select the board <b>LilyGo T-Display-S3</b>, set <b>USB CDC On Boot</b> to “Enabled” and upload.</div></div>
+<h3 id="platformio-en">With PlatformIO</h3>
+<p>For your own changes. PlatformIO fetches libraries and compiler on the first build.</p><pre><code>git clone https://github.com/H0LZH0LZ/esp32-claude-usage
+cd esp32-claude-usage
+pio run -t upload</code></pre>
+<h3>Setting up Wi-Fi</h3>
+<div class="step"><b class="n">1</b><div>Connect your phone to the Wi-Fi <b>Claude-Usage</b>. Out of the box it has no password.</div></div>
+<div class="step"><b class="n">2</b><div>The settings page usually opens by itself, otherwise go to <code>http://192.168.4.1</code>.</div></div>
+<div class="step"><b class="n">3</b><div>Under <b>Wi-Fi</b> search for your network, tap it, enter the password and save.</div></div>
+<div class="step"><b class="n">4</b><div>Afterwards the page is at <code>http://claude-usage.local</code> in your home network. If that does not work, a long press on <kbd>BOOT</kbd> shows the IP address.</div></div>
+<p>The board remembers up to 8 networks and picks the strongest.</p>
+<h3>Values without a PC: enter a token</h3>
+<div class="step"><b class="n">1</b><div>On a PC with Claude Code, run <code>claude setup-token</code> in a terminal and sign in.</div></div>
+<div class="step"><b class="n">2</b><div>Paste the token shown (starts with <code>sk-ant-oat</code>) on the settings page under <b>Values from Claude</b> and save.</div></div>
+<div class="step"><b class="n">3</b><div>A few seconds later the limits are on the display. From then on the board asks every 10 minutes.</div></div>
+<p>If the server rejects this token, the whole content of <code>~/.claude/.credentials.json</code> works too. The token in it only lasts a few hours, though; the board does not renew it, because that would sign out the PC.</p>
+<div class="note">The request uses the same address as the <code>/usage</code> view in Claude Code. Anthropic has not documented it publicly, it may change.</div>
+<h3>Values from the PC: status line</h3>
+<p>Claude Code runs its status line after every answer. The script <code>pc/statusline.sh</code> (Windows: <code>pc/statusline.ps1</code>) shows it as usual and sends the values to the board. The settings page shows under <b>Connect a PC</b> what goes into <code>~/.claude/settings.json</code>. An existing status line keeps working if its command is in <code>CLAUDE_USAGE_NEXT</code>.</p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="bedienung" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">4</span><span data-l="de">Bedienung</span><span data-l="en">Operation</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<div class="tw"><table><thead><tr><th>Taste</th><th>Kurz</th><th>Lang (0,7 s)</th></tr></thead><tbody>
+<tr><td data-th="Taste"><kbd>BOOT</kbd></td><td data-th="Kurz">verbraucht oder übrig</td><td data-th="Lang (0,7 s)">WLAN-Info anzeigen, Setup-WLAN für 5 Minuten öffnen</td></tr>
+<tr><td data-th="Taste"><kbd>KEY</kbd></td><td data-th="Kurz">Helligkeit in Stufen</td><td data-th="Lang (0,7 s)">–</td></tr>
+</tbody></table></div>
+<h3>Einstellungen im Browser</h3>
+<p>Dort stellst du alles ein, sie wirken sofort und bleiben gespeichert. Die Seite zeigt das Live-Bild des Displays mit den Tasten, Status und Protokoll. Ohne Board kannst du sie in der <a href="demo/" target="_blank" rel="noopener">Demo</a> ausprobieren.</p>
+<h3>Sicherheit</h3>
+<div class="note">Das Token bleibt auf dem Board: Die Einstellungsseite zeigt es nie wieder an, und es steht in keinem Protokoll. Die Verbindung zu Anthropic prüft das Zertifikat. Die Einstellungsseite selbst hat kein Passwort: Wer im selben WLAN ist, kann das Token ersetzen oder löschen, aber nicht lesen.</div>
+<h3>Alle Einstellungen im Überblick</h3>
+   </div>
+   <div data-l="en">
+<div class="tw"><table><thead><tr><th>Button</th><th>Short</th><th>Long (0.7 s)</th></tr></thead><tbody>
+<tr><td data-th="Button"><kbd>BOOT</kbd></td><td data-th="Short">used or left</td><td data-th="Long (0.7 s)">show Wi-Fi info, open the setup Wi-Fi for 5 minutes</td></tr>
+<tr><td data-th="Button"><kbd>KEY</kbd></td><td data-th="Short">brightness in steps</td><td data-th="Long (0.7 s)">–</td></tr>
+</tbody></table></div>
+<h3>Settings in the browser</h3>
+<p>You set everything there, it applies at once and stays saved. The page shows the live picture of the display with the buttons, status and log. Without a board you can try it in the <a href="demo/" target="_blank" rel="noopener">demo</a>.</p>
+<h3>Security</h3>
+<div class="note">The token stays on the board: the settings page never shows it again and it is in no log. The connection to Anthropic checks the certificate. The settings page itself has no password: anyone on the same Wi-Fi can replace or delete the token, but not read it.</div>
+<h3>All settings at a glance</h3>
+   </div>
+    <div class="tw" data-l="de"><table><thead><tr><th>Einstellung</th><th>Bedeutung</th><th>Standard</th></tr></thead><tbody>
+     <tr><td data-th="Einstellung">Token</td><td data-th="Bedeutung">damit das Board selbst abfragt; wird nie wieder angezeigt</td><td data-th="Standard">keins</td></tr>
+     <tr><td data-th="Einstellung">Prozent zeigen als</td><td data-th="Bedeutung">verbraucht oder übrig (der Balken zeigt immer den Verbrauch)</td><td data-th="Standard">verbraucht</td></tr>
+     <tr><td data-th="Einstellung">Sprache auf dem Display</td><td data-th="Bedeutung">Deutsch oder Englisch</td><td data-th="Standard">Deutsch</td></tr>
+     <tr><td data-th="Einstellung">Display um 180° drehen</td><td data-th="Bedeutung">für die USB-Buchse auf der anderen Seite</td><td data-th="Standard">aus</td></tr>
+     <tr><td data-th="Einstellung">Helligkeit</td><td data-th="Bedeutung">5 bis 100 %</td><td data-th="Standard">80 %</td></tr>
+     <tr><td data-th="Einstellung">Nachts abdunkeln</td><td data-th="Bedeutung">mit Beginn, Ende und eigener Helligkeit (1 bis 100 %)</td><td data-th="Standard">aus; 22 bis 6 Uhr, 10 %</td></tr>
+     <tr><td data-th="Einstellung">Zeitzone</td><td data-th="Bedeutung">24 Zonen, Sommerzeit stellt sich von selbst um</td><td data-th="Standard">Europe/Berlin</td></tr>
+     <tr><td data-th="Einstellung">Zeitserver (NTP)</td><td data-th="Bedeutung">eigener Server möglich, z. B. der Router</td><td data-th="Standard">de.pool.ntp.org</td></tr>
+     <tr><td data-th="Einstellung">Passwort des Setup-WLANs</td><td data-th="Bedeutung">leer oder 8–63 Zeichen</td><td data-th="Standard">offen</td></tr>
+     <tr><td data-th="Einstellung">Name im Netz</td><td data-th="Bedeutung">Adresse der Seite, dahinter gehört immer <code>.local</code></td><td data-th="Standard">claude-usage</td></tr>
+    </tbody></table></div>
+    <div class="tw" data-l="en"><table><thead><tr><th>Setting</th><th>Meaning</th><th>Default</th></tr></thead><tbody>
+     <tr><td data-th="Setting">Token</td><td data-th="Meaning">lets the board fetch by itself; never shown again</td><td data-th="Default">none</td></tr>
+     <tr><td data-th="Setting">Show percent as</td><td data-th="Meaning">used or left (the bar always shows what is used)</td><td data-th="Default">used</td></tr>
+     <tr><td data-th="Setting">Language on the display</td><td data-th="Meaning">German or English</td><td data-th="Default">German</td></tr>
+     <tr><td data-th="Setting">Turn the display by 180°</td><td data-th="Meaning">for the USB socket on the other side</td><td data-th="Default">off</td></tr>
+     <tr><td data-th="Setting">Brightness</td><td data-th="Meaning">5 to 100 %</td><td data-th="Default">80 %</td></tr>
+     <tr><td data-th="Setting">Dim at night</td><td data-th="Meaning">with start, end and its own brightness (1 to 100 %)</td><td data-th="Default">off; 22:00 to 6:00, 10 %</td></tr>
+     <tr><td data-th="Setting">Time zone</td><td data-th="Meaning">24 zones, daylight saving time changes by itself</td><td data-th="Default">Europe/Berlin</td></tr>
+     <tr><td data-th="Setting">Time server (NTP)</td><td data-th="Meaning">your own server is possible, e.g. the router</td><td data-th="Default">de.pool.ntp.org</td></tr>
+     <tr><td data-th="Setting">Password of the setup Wi-Fi</td><td data-th="Meaning">empty or 8–63 characters</td><td data-th="Default">open</td></tr>
+     <tr><td data-th="Setting">Name in the network</td><td data-th="Meaning">address of the page, always followed by <code>.local</code></td><td data-th="Default">claude-usage</td></tr>
+    </tbody></table></div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="technik" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">5</span><span data-l="de">Technik</span><span data-l="en">How it works</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<p>Der Zeichencode in <code>src/usage</code> kennt weder Arduino noch WLAN. Er schreibt in einen Bildspeicher mit 320 × 170 Punkten. Dieselben Dateien laufen auf dem Board, in den Tests am PC und als WebAssembly auf dieser Seite. Neu gezeichnet wird nur, wenn sich etwas ändert, beim Pulsieren zehnmal pro Sekunde.</p>
+<p>Display und Tasten laufen auf dem einen Prozessorkern, WLAN, Einstellungsseite und Abfrage auf dem anderen. So bleibt die Anzeige auch während einer langsamen Abfrage flüssig.</p>
+<p>Die Abfrage geht per HTTPS an <code>api.anthropic.com</code>, das Board prüft das Zertifikat mit eingebauten Stammzertifikaten. Es fragt alle 10 Minuten, nie öfter als alle 2 Minuten. Bittet der Server um eine Pause, hält es sich daran; nach Fehlern wartet es 10, 20 und dann 30 Minuten. Kommen Werte vom PC, fragt es 5 Minuten lang nicht selbst.</p>
+<p>Die letzten Werte überstehen einen Neustart und erscheinen dann als „Stand vor Neustart“.</p>
+   </div>
+   <div data-l="en">
+<p>The drawing code in <code>src/usage</code> knows neither Arduino nor Wi-Fi. It writes into a frame buffer of 320 × 170 pixels. The same files run on the board, in the tests on a PC and as WebAssembly on this page. It only redraws when something changes, while pulsing ten times a second.</p>
+<p>Display and buttons run on one processor core, Wi-Fi, settings page and fetching on the other. That keeps the display smooth even during a slow request.</p>
+<p>The request goes over HTTPS to <code>api.anthropic.com</code>; the board checks the certificate against built-in root certificates. It asks every 10 minutes, never more often than every 2 minutes. If the server asks for a pause, it keeps to it; after errors it waits 10, 20 and then 30 minutes. While values come from the PC, it does not ask by itself for 5 minutes.</p>
+<p>The last values survive a restart and are then shown as “from before restart”.</p>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="fehler" class="coll" role="button" tabindex="0" aria-expanded="true"><span class="num">6</span><span data-l="de">Fehlersuche</span><span data-l="en">Troubleshooting</span></h2>
+  <section class="doc">
+   <div data-l="de">
+<div class="tw"><table><thead><tr><th>Problem</th><th>Abhilfe</th></tr></thead><tbody>
+<tr><td data-th="Problem">Kein Port zur Auswahl</td><td data-th="Abhilfe"><kbd>BOOT</kbd> halten, <kbd>RST</kbd> antippen, <kbd>BOOT</kbd> loslassen und erneut versuchen. Sonst ein anderes USB-Kabel nehmen, manche laden nur.</td></tr>
+<tr><td data-th="Problem">Display bleibt nach der Installation dunkel</td><td data-th="Abhilfe"><kbd>RST</kbd> drücken oder das Board kurz abstecken.</td></tr>
+<tr><td data-th="Problem">„Token abgelehnt“</td><td data-th="Abhilfe">Neues Token mit <code>claude setup-token</code> erzeugen oder den Inhalt von <code>~/.claude/.credentials.json</code> eintragen.</td></tr>
+<tr><td data-th="Problem">„Token abgelaufen“</td><td data-th="Abhilfe">Das Token aus <code>.credentials.json</code> gilt nur kurz. Besser ein langlebiges mit <code>claude setup-token</code> nehmen oder die Statuszeile nutzen.</td></tr>
+<tr><td data-th="Problem">„Pause bis …“</td><td data-th="Abhilfe">Der Server möchte gerade keine Anfragen. Das Board fragt zur angegebenen Zeit wieder.</td></tr>
+<tr><td data-th="Problem">Statuszeile schickt nichts</td><td data-th="Abhilfe"><code>CLAUDE_USAGE_URL</code> auf die IP-Adresse setzen (zeigt <kbd>BOOT</kbd> lang), unter Windows klappt <code>.local</code> oft nicht.</td></tr>
+<tr><td data-th="Problem">Reset-Zeit geht um Stunden falsch</td><td data-th="Abhilfe">Zeitzone auf der Einstellungsseite prüfen.</td></tr>
+<tr><td data-th="Problem">Bildstörungen</td><td data-th="Abhilfe">In <code>src/board.h</code> <code>LCD_FREQ</code> auf 16000000 senken.</td></tr>
+</tbody></table></div>
+<div class="note"><b>Stand:</b> Firmware gebaut, Zeichencode und Webseiten am PC geprüft. Auf einem echten Board wurde sie noch nicht getestet.</div>
+   </div>
+   <div data-l="en">
+<div class="tw"><table><thead><tr><th>Problem</th><th>Fix</th></tr></thead><tbody>
+<tr><td data-th="Problem">No port to choose</td><td data-th="Fix">Hold <kbd>BOOT</kbd>, tap <kbd>RST</kbd>, release <kbd>BOOT</kbd> and try again. Otherwise try another USB cable, some only charge.</td></tr>
+<tr><td data-th="Problem">Display stays dark after installing</td><td data-th="Fix">Press <kbd>RST</kbd> or unplug the board briefly.</td></tr>
+<tr><td data-th="Problem">“Token rejected”</td><td data-th="Fix">Create a new token with <code>claude setup-token</code> or enter the content of <code>~/.claude/.credentials.json</code>.</td></tr>
+<tr><td data-th="Problem">“Token expired”</td><td data-th="Fix">The token from <code>.credentials.json</code> only lasts a short time. Better use a long-lived one from <code>claude setup-token</code> or the status line.</td></tr>
+<tr><td data-th="Problem">“Paused until …”</td><td data-th="Fix">The server does not want requests right now. The board asks again at the time shown.</td></tr>
+<tr><td data-th="Problem">Status line sends nothing</td><td data-th="Fix">Set <code>CLAUDE_USAGE_URL</code> to the IP address (a long press on <kbd>BOOT</kbd> shows it); <code>.local</code> often fails on Windows.</td></tr>
+<tr><td data-th="Problem">Reset time is off by hours</td><td data-th="Fix">Check the time zone on the settings page.</td></tr>
+<tr><td data-th="Problem">Picture glitches</td><td data-th="Fix">Lower <code>LCD_FREQ</code> in <code>src/board.h</code> to 16000000.</td></tr>
+</tbody></table></div>
+<div class="note"><b>Status:</b> firmware built, drawing code and web pages checked on a PC. It has not been tested on a real board yet.</div>
+   </div>
+  </section>
+ </div>
+
+ <div class="grp">
+  <h2 id="herkunft" class="coll" role="button" tabindex="0" aria-expanded="true"><span data-l="de">Herkunft und Lizenzen</span><span data-l="en">Origin and licenses</span></h2>
+  <section class="doc">
+<div class="tw"><table><thead><tr><th><span data-l="de">Baustein</span><span data-l="en">Component</span></th><th><span data-l="de">Wofür</span><span data-l="en">Purpose</span></th><th><span data-l="de">Lizenz</span><span data-l="en">License</span></th></tr></thead><tbody>
+<tr><td>esp32-claude-usage</td><td><span data-l="de">eigener Code dieses Projekts</span><span data-l="en">this project’s own code</span></td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/H0LZH0LZ/esp32-retro-clock" target="_blank" rel="noopener">esp32-retro-clock</a></td><td><span data-l="de">WLAN, Einstellungsseite, Projektseite, Bildspeicher und Display-Einrichtung übernommen</span><span data-l="en">Wi-Fi, settings page, project page, frame buffer and display setup taken from it</span></td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/H0LZH0LZ/esp32-mini-cpu" target="_blank" rel="noopener">esp32-mini-cpu</a></td><td><span data-l="de">deutsche Fassung der Browser-Installation</span><span data-l="en">German version of the browser installer</span></td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/lovyan03/LovyanGFX" target="_blank" rel="noopener">LovyanGFX</a></td><td><span data-l="de">Ansteuerung des Displays</span><span data-l="en">display driver</span></td><td>FreeBSD</td></tr>
+<tr><td><a href="https://github.com/bblanchon/ArduinoJson" target="_blank" rel="noopener">ArduinoJson</a></td><td><span data-l="de">JSON lesen</span><span data-l="en">reading JSON</span></td><td>MIT</td></tr>
+<tr><td><a href="https://github.com/espressif/arduino-esp32" target="_blank" rel="noopener">Arduino-ESP32</a></td><td><span data-l="de">Grundlage der Firmware</span><span data-l="en">basis of the firmware</span></td><td>LGPL 2.1</td></tr>
+<tr><td><a href="https://github.com/esphome/esp-web-tools" target="_blank" rel="noopener">ESP Web Tools</a></td><td><span data-l="de">Installation im Browser, übersetzt</span><span data-l="en">installation in the browser, translated</span></td><td>Apache 2.0</td></tr>
+<tr><td><a href="https://github.com/impallari/Raleway" target="_blank" rel="noopener">Raleway</a></td><td><span data-l="de">Schrift auf Display, Webseiten und Schnellstart</span><span data-l="en">font on the display, web pages and quick start</span></td><td>SIL OFL 1.1</td></tr>
+<tr><td><a href="https://wiki.mozilla.org/CA" target="_blank" rel="noopener">Mozilla CA</a></td><td><span data-l="de">Stammzertifikate für HTTPS</span><span data-l="en">root certificates for HTTPS</span></td><td>MPL 2.0</td></tr>
+<tr><td>Anthropic</td><td><span data-l="de">Datenquelle: Nutzung des eigenen Claude-Kontos (nicht öffentlich beschrieben)</span><span data-l="en">data source: usage of your own Claude account (not publicly documented)</span></td><td>–</td></tr>
+<tr><td><a href="https://www.ntppool.org/" target="_blank" rel="noopener">pool.ntp.org</a></td><td><span data-l="de">Uhrzeit</span><span data-l="en">time</span></td><td>–</td></tr>
+<tr><td><a href="https://github.com/HermannBjorgvin/Clawdmeter" target="_blank" rel="noopener">Clawdmeter</a>, codeMeter, Claude TV</td><td><span data-l="de">nur Idee und Vorbild für das Aussehen, kein Code</span><span data-l="en">idea and model for the look only, no code</span></td><td><span data-l="de">keine angegeben</span><span data-l="en">none stated</span></td></tr>
+</tbody></table></div>
+<p class="note"><span data-l="de">Claude ist eine Marke von Anthropic. Dieses Projekt ist nicht von Anthropic und wird von Anthropic nicht unterstützt.</span><span data-l="en">Claude is a trademark of Anthropic. This project is not made or endorsed by Anthropic.</span></p>
+  </section>
+ </div>
+</main>
+
+<div id="shade" aria-hidden="true"></div>
+<footer class="copy">© Christian Holz</footer>
+
+<script type="module" src="ewt/install-button.js"></script>
+<script src="usage.js"></script>
+<script>
+(function () {
+'use strict';
+var root = document.documentElement;
+var $ = function (s, c) { return (c || document).querySelector(s); };
+var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
+var lang = function () { return root.lang === 'en' ? 'en' : 'de'; };
+var T = function (de, en) { return lang() === 'en' ? en : de; };
+var store = function (k, v) { try { localStorage.setItem(KEY + k, v); } catch (e) {} };
+var reduced = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ================= Menü ================= */
+var menuBtn = $('#menuBtn'), nav = $('#nav'), shade = $('#shade');
+var desk = matchMedia('(min-width:1100px)');
+function navShown() { return desk.matches ? !root.classList.contains('navoff') : root.classList.contains('navopen'); }
+function syncNav() {
+  var open = navShown();
+  menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  nav.setAttribute('aria-hidden', open ? 'false' : 'true');
+  if (open) { nav.removeAttribute('inert'); } else { nav.setAttribute('inert', ''); }
+  // Auf dem Handy wird ☰ bei offenem Menü zu ✕
+  menuBtn.textContent = (!desk.matches && open) ? '✕' : '☰';
+  menuBtn.setAttribute('aria-label', open ? T('Menü schließen', 'Close menu') : T('Menü', 'Menu'));
+}
+function setNav(open) {
+  if (desk.matches) {
+    root.classList.toggle('navoff', !open);
+    store('navoff', open ? '0' : '1');
+  } else {
+    root.classList.toggle('navopen', open);
+  }
+  syncNav();
+}
+menuBtn.addEventListener('click', function () { setNav(!navShown()); });
+shade.addEventListener('click', function () { setNav(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !desk.matches && root.classList.contains('navopen')) { setNav(false); menuBtn.focus(); }
+});
+desk.addEventListener('change', function () { root.classList.remove('navopen'); syncNav(); spy(); });
+syncNav();
+
+/* ================= Auf-/Zuklappen und Sprünge ================= */
+var groups = $$('.grp').filter(function (g) { return $('h2.coll', g); });
+var allBtn = $('#allBtn');
+function setGroup(g, open) {
+  g.classList.toggle('closed', !open);
+  $('h2.coll', g).setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+function updateAllBtn() {
+  var anyClosed = groups.some(function (g) { return g.classList.contains('closed'); });
+  var txt = anyClosed ? T('Alle aufklappen', 'Expand all') : T('Alle einklappen', 'Collapse all');
+  $('.tx', allBtn).textContent = txt;
+  allBtn.title = txt;
+  allBtn.setAttribute('aria-label', txt);
+  // Doppelpfeil nach unten = aufklappen, nach oben = einklappen
+  $('#allIc').setAttribute('d', anyClosed ? 'M4 3l4 4 4-4M4 9l4 4 4-4' : 'M4 7l4-4 4 4M4 13l4-4 4 4');
+}
+groups.forEach(function (g) {
+  var h = $('h2.coll', g);
+  h.addEventListener('click', function () { setGroup(g, g.classList.contains('closed')); updateAllBtn(); spy(); });
+  h.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); }
+  });
+});
+allBtn.addEventListener('click', function () {
+  var anyClosed = groups.some(function (g) { return g.classList.contains('closed'); });
+  groups.forEach(function (g) { setGroup(g, anyClosed); });
+  updateAllBtn(); spy();
+});
+function highlight(el) {
+  el.classList.add('hl');
+  setTimeout(function () { el.classList.remove('hl'); }, 1600);
+}
+/* Ziel sichtbar machen: zugeklappte Gruppe öffnen; true, wenn sie zu war */
+function reveal(id) {
+  var el = id && document.getElementById(id);
+  if (!el) { return null; }
+  var g = el.closest('.grp');
+  var wasClosed = !!(g && g.classList.contains('closed'));
+  if (g && (wasClosed || el.matches('h2.coll'))) { setGroup(g, true); updateAllBtn(); }
+  return { el: el, wasClosed: wasClosed };
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  if (!a) { return; }
+  var id = a.getAttribute('href').slice(1);
+  var r = reveal(id);
+  if (!r) { return; }
+  if (nav.contains(a)) { lockLink = a; lockUntil = Date.now() + 800; markCur(a); }
+  if (!desk.matches && nav.contains(a)) { setNav(false); }
+  if (r.wasClosed) {
+    e.preventDefault();
+    history.pushState(null, '', '#' + id);
+    r.el.scrollIntoView({ block: 'center', behavior: reduced.matches ? 'auto' : 'smooth' });
+    highlight(r.el);
+  }
+});
+function openHash() {
+  var r = reveal(decodeURIComponent(location.hash.slice(1)));
+  if (r && r.wasClosed) { r.el.scrollIntoView({ block: 'center' }); highlight(r.el); }
+}
+window.addEventListener('hashchange', openHash);
+
+/* ================= Bildlauf: Fortschritt und Menümarkierung ================= */
+var prog = $('#prog'), header = $('main > h1');
+var navLinks = $$('#nav a[href^="#"]');
+var lockLink = null, lockUntil = 0, spyQueued = false, curChapter = null;
+var manualOpen = {};
+function scroller() {
+  var b = document.body, s = getComputedStyle(b).overflowY;
+  return ((s === 'auto' || s === 'scroll') && b.scrollHeight > b.clientHeight) ? b : (document.scrollingElement || root);
+}
+function linkAvailable(a) {   // Sprache passt (Faltung zählt nicht)
+  var l = a.getAttribute('data-l');
+  return !l || l === lang();
+}
+function markCur(a) {
+  navLinks.forEach(function (x) {
+    var on = x === a;
+    x.classList.toggle('cur', on);
+    if (on) { x.setAttribute('aria-current', 'true'); } else { x.removeAttribute('aria-current'); }
+  });
+  var g = a && a.closest('.navg');
+  var ch = g ? g.getAttribute('data-ch') : null;
+  if (ch !== curChapter) { curChapter = ch; manualOpen = {}; }
+  foldNav();
+}
+function spy() {
+  spyQueued = false;
+  var sc = scroller();
+  var max = sc.scrollHeight - sc.clientHeight;
+  var p = max > 0 ? Math.min(1, sc.scrollTop / max) : 0;
+  prog.style.transform = 'scaleX(' + p + ')';
+
+  var cur = null;
+  if (lockLink && Date.now() < lockUntil) {
+    cur = lockLink;
+  } else {
+    var line = header.getBoundingClientRect().bottom + 100;
+    var last = null;
+    navLinks.forEach(function (a) {
+      if (!linkAvailable(a)) { return; }
+      var t = document.getElementById(a.getAttribute('href').slice(1));
+      if (!t || t.offsetParent === null) { return; }
+      last = a;
+      if (t.getBoundingClientRect().top <= line) { cur = a; }
+    });
+    if (max > 0 && sc.scrollTop >= max - 2 && last) { cur = last; }
+    if (!cur) { cur = navLinks[0]; }
+  }
+  markCur(cur);
+}
+function queueSpy() { if (!spyQueued) { spyQueued = true; requestAnimationFrame(spy); } }
+document.addEventListener('scroll', function (e) {
+  if (e.target && e.target.nodeType === 1 && nav.contains(e.target)) { return; }
+  queueSpy();
+}, { capture: true, passive: true });
+window.addEventListener('resize', queueSpy);
+document.addEventListener('click', function () { setTimeout(spy, 350); });
+
+/* ================= Sprache und Darstellung ================= */
+var sLang = $('#sLang'), sTheme = $('#sTheme');
+var darkMq = matchMedia('(prefers-color-scheme: dark)');
+function themeNow() { var t = root.getAttribute('data-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; }
+var onLang = [], onTheme = [];
+function applyLang() {
+  sLang.value = lang();
+  var o = sTheme.options;
+  o[0].text = T('Automatisch', 'Automatic'); o[1].text = T('Hell', 'Light'); o[2].text = T('Dunkel', 'Dark');
+  $$('.navg').forEach(function (g) {
+    var b = $('.navc', g);
+    if (b) { b.setAttribute('aria-label', T('Unterkapitel ein-/ausblenden', 'Show/hide subsections')); }
+  });
+  syncNav(); updateAllBtn();
+  onLang.forEach(function (f) { f(); });
+  queueSpy();
+}
+sLang.addEventListener('change', function () {
+  root.lang = sLang.value === 'en' ? 'en' : 'de';
+  store('lang', root.lang);
+  applyLang();
+});
+sTheme.value = themeNow();
+sTheme.addEventListener('change', function () {
+  var v = sTheme.value;
+  if (v === 'light' || v === 'dark') { root.setAttribute('data-theme', v); root.style.colorScheme = v; }
+  else { root.removeAttribute('data-theme'); root.style.colorScheme = ''; v = 'auto'; }
+  store('theme', v);
+  onTheme.forEach(function (f) { f(); });
+});
+darkMq.addEventListener('change', function () { onTheme.forEach(function (f) { f(); }); });
+
+/* ================= Sonderfunktionen ================= */
+/* a) Unterkapitel im Menü falten */
+function foldNav() {
+  $$('.navg').forEach(function (g) {
+    var ch = g.getAttribute('data-ch');
+    var open = ch === curChapter || !!manualOpen[ch];
+    g.classList.toggle('open', open);
+    var b = $('.navc', g);
+    if (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  });
+}
+$$('.navc').forEach(function (b) {
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var ch = b.closest('.navg').getAttribute('data-ch');
+    if (ch === curChapter) { return; }   // Kapitel der Lesestelle bleibt offen
+    manualOpen[ch] = !manualOpen[ch];
+    foldNav();
+  });
+});
+
+/* b) Fokusrahmen nur bei Tastaturbedienung */
+document.addEventListener('keydown', function (e) { if (e.key === 'Tab') { document.body.classList.add('kbd'); } });
+document.addEventListener('pointerdown', function () { document.body.classList.remove('kbd'); });
+
+/* c) Drucken: vorher alles aufklappen, danach Zustand wiederherstellen */
+var printClosed = null;
+window.addEventListener('beforeprint', function () {
+  printClosed = groups.filter(function (g) { return g.classList.contains('closed'); });
+  printClosed.forEach(function (g) { setGroup(g, true); });
+});
+window.addEventListener('afterprint', function () {
+  if (printClosed) { printClosed.forEach(function (g) { setGroup(g, false); }); printClosed = null; updateAllBtn(); }
+});
+
+/* ================= Laufende Anzeigen (Firmware-Code als WebAssembly, usage.js) ================= */
+(function () {
+  var views = [], secs = $('#secs'), remain = false;
+  function text() {
+    document.title = T('Claude-Nutzungsanzeige', 'Claude usage display');
+    secs.textContent = remain ? T('Verbrauch zeigen', 'Show used') : T('Übrig zeigen', 'Show what is left');
+    $('#noView').textContent = T('Die Anzeigen können in diesem Browser nicht gestartet werden.', 'The displays cannot be started in this browser.');
+    views.forEach(function (v) { v.set('lang', lang() === 'en' ? 1 : 0); });
+  }
+  /* Bühne: pos ist die Nummer der Anzeige in der Mitte, beim Ziehen auch dazwischen. Reihum ohne Ende. */
+  var stage = $('#shows'), slides = $$('figure', stage), n = slides.length, pos = 0, dots = [];
+  function offset(i, p) { return ((i - p + n / 2) % n + n) % n - n / 2; }   // Abstand zur Mitte, -n/2 bis n/2
+  function place(p) {
+    slides.forEach(function (f, i) {
+      var d = offset(i, p);
+      // Wer hinten herum auf die andere Seite wechselt, springt unsichtbar statt durchs Bild zu fahren
+      f.classList.toggle('jump', f.off === undefined || Math.abs(f.off - (p - pos) - d) > 0.01);
+      f.off = d;
+      f.style.transform = 'translateX(' + (d * 104).toFixed(2) + '%)';
+    });
+    pos = p;
+  }
+  function go(p) {
+    place(p);
+    var cur = ((Math.round(p) % n) + n) % n;
+    slides.forEach(function (f, i) { f.setAttribute('aria-hidden', i === cur ? 'false' : 'true'); });
+    dots.forEach(function (b, i) { b.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+  }
+  slides.forEach(function (f, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'dot';
+    b.addEventListener('click', function () { go(pos + offset(i, pos)); });   // auf dem kürzeren Weg
+    $('#dots').insertBefore(b, $('#next'));
+    dots.push(b);
+  });
+  $('#prev').addEventListener('click', function () { go(pos - 1); });
+  $('#next').addEventListener('click', function () { go(pos + 1); });
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(pos + (e.key === 'ArrowRight' ? 1 : -1)); }
+  });
+  // Finger und Maus: Die Anzeige folgt, ab 40 Punkten wird geblättert. Senkrechtes Wischen scrollt die Seite.
+  var x0 = null, base = 0, moved = false;
+  stage.addEventListener('pointerdown', function (e) { if (e.button === 0 && e.isPrimary) { x0 = e.clientX; base = pos; moved = false; } });
+  stage.addEventListener('pointermove', function (e) {
+    if (x0 === null || !e.isPrimary) { return; }
+    var dx = e.clientX - x0;
+    if (!moved && Math.abs(dx) < 6) { return; }
+    if (!moved) { moved = true; stage.classList.add('drag'); stage.setPointerCapture(e.pointerId); }
+    place(base - Math.max(-1, Math.min(1, dx / stage.clientWidth)));
+  });
+  function release(e) {
+    if (x0 === null || !e.isPrimary) { return; }
+    var dx = e.clientX - x0;
+    x0 = null;
+    stage.classList.remove('drag');
+    if (moved) { go(base + (e.type === 'pointerup' && Math.abs(dx) >= 40 ? (dx < 0 ? 1 : -1) : 0)); }
+  }
+  window.addEventListener('pointerup', release);
+  window.addEventListener('pointercancel', release);
+  function labels() {
+    stage.setAttribute('aria-label', T('Anzeigen: wischen oder Pfeiltasten', 'Displays: swipe or use the arrow keys'));
+    $('#prev').setAttribute('aria-label', T('Vorige Anzeige', 'Previous display'));
+    $('#next').setAttribute('aria-label', T('Nächste Anzeige', 'Next display'));
+    dots.forEach(function (b, i) { b.setAttribute('aria-label', $('figcaption[data-l="' + lang() + '"] b', slides[i]).textContent); });
+  }
+  go(0);
+
+  onLang.push(text, labels);
+  $$('.shows canvas').forEach(function (cv) {
+    var v = new UsageView(cv);
+    views.push(v);
+    v.ready.then(function () {
+      v.set('bright', 100); v.set('lang', lang() === 'en' ? 1 : 0);
+      var s = +cv.getAttribute('data-scene');
+      v.sample(s, false);
+      if (s === 4) { v.fetchState(2); }   // „Frage Werte ab …“
+    }).catch(function () { $('#noView').hidden = false; });
+  });
+  secs.addEventListener('click', function () {
+    remain = !remain;
+    secs.setAttribute('aria-pressed', remain);
+    views.forEach(function (v) { v.set('remain', remain ? 1 : 0); });
+    text();
+  });
+})();
+
+applyLang();
+openHash();
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 
-**Stand (2026-12-26):** Firmware mit Zeichencode in `src/usage/`, WLAN mit 8 Netzen, Einstellungsseite, eigener Abfrage per Token und `/update` vom PC baut. Tests und Vorschaubilder am PC. Demo, Projektseite und READMEs folgen. **Noch nicht am Board getestet.** Diesen Stand nach jedem Schritt aktualisieren.
+**Stand (2026-12-26):** Firmware mit eigener Abfrage per Token und `/update` vom PC, Einstellungsseite, Demo (WebAssembly), Projektseite, Schnellstart-PDFs und ZIP für die Arduino IDE gebaut und am PC geprüft (Tests, Chromium). READMEs folgen. **Noch nicht am Board getestet.** Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 - Wie Firmware, Projektseite, Demo und READMEs gebaut werden sollen, steht im Bauplan [`STARTAUFTRAG.md`](STARTAUFTRAG.md).
@@ -29,11 +29,14 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 ### Aufbau
 | Pfad | Inhalt |
 |---|---|
-| `src/usage/` | Anzeige ohne Hardware: `meter.*` (Inhalt, Tasten), `canvas.*`, `fonts.h` (Barlow, aus `tools/make_font.py`), `settings.h`, `samples.*` (erfundene Werte) |
+| `src/usage/` | Anzeige ohne Hardware: `meter.*` (Inhalt, Tasten), `canvas.*`, `fonts.h` (Raleway wie die Webseiten, aus `tools/make_font.py`), `settings.h`, `samples.*` (erfundene Werte) |
 | `src/main.cpp`, `app.h` | Kern 1: Display, Tasten, Uhrzeit, Speichern. Gemeinsamer Zustand nur mit `app::Lock` |
 | `src/net.*`, `src/web.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` |
 | `src/fetch.*`, `src/feed.*` | eigene Abfrage mit Token; JSON von Statuszeile und Abfrage lesen |
-| `web/index.html` | Einstellungsseite, `src/webpage.h` wird beim Bauen daraus erzeugt |
+| `web/index.html` | Einstellungsseite, `src/webpage.h` wird beim Bauen daraus erzeugt; mit `web/mock-api.js` und `web/usage-view.js` die Demo |
+| `web/project.html` | Projektseite; `tools/build_web.sh` baut alles nach `site/` (mit `NO_FIRMWARE=1` nur die Seiten) |
+| `emu/emu.cpp` | Zeichencode als WebAssembly für Demo und Projektseite |
+| `docs/schnellstart/` | Schnellstart-PDFs, neu bauen mit `node tools/make_schnellstart.js` |
 | `pc/` | Statuszeile für Claude Code (bash und PowerShell) |
 | `tests/run.sh`, `tools/make_images.py` | Tests am PC, Bilder in `docs/img/` |
 

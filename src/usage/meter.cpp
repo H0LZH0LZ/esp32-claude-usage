@@ -12,7 +12,7 @@ const Rgb BG = {6, 6, 8}, CARD_T = {22, 19, 18}, CARD_B = {14, 12, 12}, LINE = {
 // Orange als einzige Akzentfarbe, Text weiß oder grau
 const Rgb TEXT = {240, 240, 245}, MUTE = {150, 150, 162}, ACC = {255, 140, 46}, TRACK = {44, 36, 33};
 const Rgb BAR_LOW = {255, 206, 150}, BAR_HIGH = {238, 98, 16};   // Balken: hell- bis dunkelorange
-const Rgb OK = MUTE, WARN = ACC, BAD = ACC;
+const Rgb WARN = ACC;
 constexpr float PULSE_FROM = 90;      // ab hier pulsiert der Balken
 constexpr uint32_t PULSE_MS = 2400;   // eine Periode, langsam
 
@@ -303,7 +303,7 @@ void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool 
 
   if (!w.valid) {
     capText(c, FONT_BIG, 14, y + 22, "–", MUTE);
-    capText(c, FONT_M, 118, y + 30, e ? "no data" : "keine Angabe", MUTE);
+    capText(c, FONT_M, 14 + c.textWidth(FONT_BIG, "100%") + 10, y + 30, e ? "no data" : "keine Angabe", MUTE);
     return;
   }
   const bool past = w.resets && timeValid_ && unix_ >= w.resets;
@@ -318,7 +318,8 @@ void Meter::drawCard(Canvas& c, int y, const char* title, const Window& w, bool 
   capText(c, FONT_BIG, 13, y + 22, pct, old ? MUTE : ACC);
 
   // Balken zeigt immer den Verbrauch
-  const float bx = 118, by = float(y + 25), bw = W - 14 - bx, bh = 10;
+  // Balken beginnt rechts von „100%“
+  const float bx = float(14 + c.textWidth(FONT_BIG, "100%") + 10), by = float(y + 25), bw = W - 14 - bx, bh = 10;
   c.roundRect(bx, by, bw, bh, 5, TRACK, TRACK);
   if (used > 0) c.roundRect(bx, by, bw * used / 100 < bh ? bh : bw * used / 100, bh, 5, col, col);
 
@@ -379,8 +380,10 @@ void Meter::drawCenter(Canvas& c, const char* const* lines, int n) const {
   const int top = 24, gap = (H - top - total) / (n + 1);
   int y = top + gap;
   for (int i = 0; i < n; i++) {
-    const Font& f = i ? FONT_M : FONT_L;
-    capCenter(c, f, y, lines[i], i ? TEXT : ACC);
+    // Zu breite Zeilen in der kleinen Schrift
+    const Font& f = !i ? FONT_L : c.textWidth(FONT_M, lines[i]) <= W - 12 ? FONT_M : FONT_S;
+    capCenter(c, f, y + (capHeight(FONT_M) - capHeight(f)) / 2, lines[i], i ? TEXT : ACC);
+    y += capHeight(FONT_M) - capHeight(f);
     y += capHeight(f) + gap;
   }
 }
