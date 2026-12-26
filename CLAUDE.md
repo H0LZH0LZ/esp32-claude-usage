@@ -2,7 +2,7 @@
 
 Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 
-**Stand (2026-12-26):** Erste Firmware baut (Bauplan Schritt 1, ohne Tests): Anzeige, Setup-WLAN mit einem Netz, `/update`, Einstellungsseite, Skripte in `pc/`. Zeichnet noch direkt mit LovyanGFX in `src/ui.cpp`, muss vor Demo und Projektseite nach `src/usage/` umziehen. Noch nicht am Board getestet. Diesen Stand nach jedem Schritt aktualisieren.
+**Stand (2026-12-26):** Firmware mit Zeichencode in `src/usage/`, WLAN mit 8 Netzen, Einstellungsseite, eigener Abfrage per Token und `/update` vom PC baut. Tests und Vorschaubilder am PC. Demo, Projektseite und READMEs folgen. **Noch nicht am Board getestet.** Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
 - Wie Firmware, Projektseite, Demo und READMEs gebaut werden sollen, steht im Bauplan [`STARTAUFTRAG.md`](STARTAUFTRAG.md).
@@ -10,6 +10,30 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 - Zugangsdaten und Token von Claude kommen nie ins Repository, nie auf die Projektseite und nie ins Protokoll.
 - Demo, Tests und Bilder arbeiten mit erfundenen Werten.
 - Entscheidungen, Aufbau und Datenquelle hier festhalten, sobald sie feststehen.
+
+### Entscheidungen
+- **Das Board fragt selbst ab (2026-12-26, Wunsch des Nutzers: „auch ohne den PC nutzen“).** Das ersetzt die Regel aus
+  `STARTAUFTRAG.md`, dass kein Token aufs Board kommt. Datenquelle: `GET https://api.anthropic.com/api/oauth/usage`
+  mit `Authorization: Bearer <Token>` und `anthropic-beta: oauth-2025-04-20` (nicht offiziell dokumentiert, kann sich ändern).
+  - Token wird auf der Einstellungsseite eingetragen (`claude setup-token` oder Inhalt von `~/.claude/.credentials.json`),
+    liegt nur im NVS (`cu-token`), wird nie angezeigt, nie ins Protokoll geschrieben, nie über die Schnittstelle herausgegeben.
+  - Nie ein Refresh-Token benutzen oder erneuern: Das würde die Anmeldung von Claude Code am PC ungültig machen.
+  - Zertifikate prüfen (`src/certs.h` aus `tools/make_certs.py`), alle 10 min, nie öfter als alle 2 min, 429 mit `retry-after` befolgen,
+    sonst Pause 10 → 20 → 30 min. 401/403: „Token abgelehnt“, erst nach einer Stunde wieder.
+  - Der Weg über die Statuszeile (`POST /update`, `pc/`) bleibt. Kommen Werte vom PC, fragt das Board 5 min nicht selbst.
+- `HermannBjorgvin/Clawdmeter` hat keine Lizenz und enthält fremde Schriften und Figuren: nur als Ideengeber nennen, keinen Code übernehmen.
+- Akzentfarbe Violett (`#b29cff` dunkel, `#5b3fc4` hell), kein Logo von Claude oder Anthropic, Hinweis „kein Produkt von Anthropic“.
+
+### Aufbau
+| Pfad | Inhalt |
+|---|---|
+| `src/usage/` | Anzeige ohne Hardware: `meter.*` (Inhalt, Tasten), `canvas.*`, `fonts.h` (Barlow, aus `tools/make_font.py`), `settings.h`, `samples.*` (erfundene Werte) |
+| `src/main.cpp`, `app.h` | Kern 1: Display, Tasten, Uhrzeit, Speichern. Gemeinsamer Zustand nur mit `app::Lock` |
+| `src/net.*`, `src/web.*` | Kern 0: WLAN und Einstellungsseite, Schnittstelle in `web.h` |
+| `src/fetch.*`, `src/feed.*` | eigene Abfrage mit Token; JSON von Statuszeile und Abfrage lesen |
+| `web/index.html` | Einstellungsseite, `src/webpage.h` wird beim Bauen daraus erzeugt |
+| `pc/` | Statuszeile für Claude Code (bash und PowerShell) |
+| `tests/run.sh`, `tools/make_images.py` | Tests am PC, Bilder in `docs/img/` |
 
 ## Gemeinsamer Standard (gilt für alle meine ESP-Projekte)
 

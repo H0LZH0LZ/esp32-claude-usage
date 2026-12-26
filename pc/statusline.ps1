@@ -11,6 +11,12 @@ try {
     -ContentType 'application/json' -TimeoutSec 1 | Out-Null
 } catch { }
 
+# Vorhandene Statuszeile weiter nutzen: setx CLAUDE_USAGE_NEXT "powershell -File C:\\pfad\\alt.ps1"
+if ($env:CLAUDE_USAGE_NEXT) {
+  $raw | cmd /c $env:CLAUDE_USAGE_NEXT
+  exit 0
+}
+
 $d = $raw | ConvertFrom-Json
 $parts = @($d.model.display_name)
 $ctx = if ($d.context_window.used_percentage) { [math]::Floor($d.context_window.used_percentage) } else { 0 }

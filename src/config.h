@@ -1,4 +1,4 @@
-// Feste Vorgaben
+// Feste Vorgaben. Was man im Betrieb ändern kann, steht in usage/settings.h.
 #pragma once
 #include <stdint.h>
 
@@ -11,14 +11,18 @@
 #define FIRMWARE_VERSION VERSION_TEXT(BUILD_VERSION)
 #endif
 
-static constexpr const char* AP_NAME   = "Claude-Usage";             // Setup-WLAN
-static constexpr const char* HOST_NAME = "claude-usage";             // http://claude-usage.local
-static constexpr const char* NTP_1     = "de.pool.ntp.org";
-static constexpr const char* NTP_2     = "pool.ntp.org";
-static constexpr const char* TZ_INFO   = "CET-1CEST,M3.5.0,M10.5.0/3"; // Deutschland mit Sommerzeit
+static constexpr const char* AP_NAME      = "Claude-Usage";       // Setup-WLAN
+static constexpr const char* HOST_DEFAULT = "claude-usage";       // http://claude-usage.local
+static constexpr const char* NTP_DEFAULT  = "de.pool.ntp.org";
+static constexpr const char* NTP_FALLBACK = "pool.ntp.org";
 
-static constexpr uint32_t FRAME_MS     = 250;      // Anzeige neu zeichnen
-static constexpr uint32_t STALE_MS     = 15 * 60000; // ab hier gelten die Werte als alt (grau)
+static constexpr uint32_t FRAME_MS      = 100;                    // höchstens 10 Bilder/s, gezeichnet wird nur bei Änderung
+
+// Eigene Abfrage mit Token (src/fetch.cpp), Zeiten in Sekunden
+static constexpr const char* USAGE_URL  = "https://api.anthropic.com/api/oauth/usage";
+static constexpr uint32_t FETCH_EVERY_S = 10 * 60;                // regelmäßig
+static constexpr uint32_t FETCH_MIN_S   = 2 * 60;                 // nie öfter, auch nicht von Hand
+static constexpr uint32_t PC_QUIET_S    = 5 * 60;                 // kommen Werte vom PC, so lange nicht selbst fragen
 
 // Tasten, Zeiten in ms
 static constexpr uint32_t BTN_DEBOUNCE_MS = 30;

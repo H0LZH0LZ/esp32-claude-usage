@@ -4,12 +4,20 @@
 #
 # Adresse des Boards, falls claude-usage.local nicht klappt, z. B. in ~/.bashrc:
 #   export CLAUDE_USAGE_URL=http://192.168.178.57/update
+# Eine schon vorhandene Statuszeile läuft weiter, wenn ihr Befehl hier steht; dann zeigt
+# das Terminal deren Ausgabe statt der eigenen:
+#   export CLAUDE_USAGE_NEXT="bash ~/.claude/meine-statuszeile.sh"
 URL="${CLAUDE_USAGE_URL:-http://claude-usage.local/update}"
 
 d=$(cat)
 
 # Im Hintergrund senden, damit die Statuszeile nie wartet
 printf '%s' "$d" | curl -s -m 2 -H 'Content-Type: application/json' --data-binary @- "$URL" >/dev/null 2>&1 &
+
+if [ -n "$CLAUDE_USAGE_NEXT" ]; then
+  printf '%s' "$d" | bash -c "$CLAUDE_USAGE_NEXT"
+  exit 0
+fi
 
 if ! command -v jq >/dev/null; then
   echo "Claude Usage (jq fehlt für die Anzeige hier)"

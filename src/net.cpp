@@ -2,46 +2,70 @@
 #include <DNSServer.h>
 #include <ESPmDNS.h>
 #include <Preferences.h>
-#include <WebServer.h>
 #include <WiFi.h>
+#include <atomic>
+#include "app.h"
 #include "config.h"
-#include "page.h"
-#include "usage.h"
+#include "log.h"
 
 namespace net {
 namespace {
-constexpr uint32_t JOIN_MS = 20000, RETRY_MS = 60000, AP_OPEN_MS = 300000;
+constexpr uint32_t JOIN_MS = 15000, LOST_MS = 10000, RETRY_MS = 60000, AP_LINGER_MS = 60000, AP_OPEN_MS = 300000;
+constexpr int MAX_FOUND = 20;
 
-WebServer server(80);
+enum class State : uint8_t { Idle, Scan, Join, Online };
+
+struct Net { String ssid, pass; };
+Net       nets[MAX_NETS];
+int       netCount = 0;
+String    apPassword;
+Found     results[MAX_FOUND];
+int       resultCount = 0;
+bool      scanRunning = false, ap = false;
+State     state = State::Idle;
+int       order[MAX_NETS], orderCount = 0, orderPos = 0;
+uint32_t  since = 0, apUntil = 0;   // apUntil 0 = Setup-WLAN bleibt offen
 DNSServer dns;
-String    ssid, pass;
-bool      ap = false, joining = false, wasOnline = false;
-uint32_t  joinStart = 0, apUntil = 0;
+String    hostName;
+std::atomic<bool> apWanted{false};
 
-void loadCreds() {
-  Preferences p;
-  p.begin("cu-wifi", true);
-  ssid = p.getString("s", "");
-  pass = p.getString("p", "");
-  p.end();
-}
-
-void saveCreds() {
+void save() {
   Preferences p;
   p.begin("cu-wifi");
-  p.putString("s", ssid);
-  p.putString("p", pass);
+  p.clear();
+  p.putUChar("n", netCount);
+  p.putString("ap", apPassword);
+  for (int i = 0; i < netCount; i++) {
+    p.putString(("s" + String(i)).c_str(), nets[i].ssid);
+    p.putString(("p" + String(i)).c_str(), nets[i].pass);
+  }
   p.end();
 }
 
-void apStart(uint32_t until) {
-  apUntil = until;
+void load() {
+  Preferences p;
+  p.begin("cu-wifi");
+  netCount   = min<int>(p.getUChar("n", 0), MAX_NETS);
+  apPassword = p.getString("ap", "");
+  for (int i = 0; i < netCount; i++) {
+    nets[i].ssid = p.getString(("s" + String(i)).c_str(), "");
+    nets[i].pass = p.getString(("p" + String(i)).c_str(), "");
+  }
+  p.end();
+}
+
+int find(const String& ssid) {
+  for (int i = 0; i < netCount; i++) if (nets[i].ssid == ssid) return i;
+  return -1;
+}
+
+void apStart() {
   if (ap) return;
   WiFi.mode(WIFI_AP_STA);
-  WiFi.softAP(AP_NAME);
+  WiFi.softAP(AP_NAME, apPassword.length() ? apPassword.c_str() : nullptr);
   dns.start(53, "*", WiFi.softAPIP());
   ap = true;
-  Serial.printf("Setup-WLAN \"%s\" offen, http://%s\n", AP_NAME, WiFi.softAPIP().toString().c_str());
+  logbook::add("Setup-WLAN \"%s\" offen, http://%s", AP_NAME, WiFi.softAPIP().toString().c_str());
 }
 
 void apStop() {
@@ -50,144 +74,200 @@ void apStop() {
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
   ap = false;
+  logbook::add("Setup-WLAN geschlossen");
 }
 
-void join(uint32_t now) {
-  if (!ssid.length()) return;
-  Serial.printf("Verbinde mit \"%s\"\n", ssid.c_str());
-  WiFi.disconnect();
-  WiFi.begin(ssid.c_str(), pass.length() ? pass.c_str() : nullptr);
-  joining = true;
-  joinStart = now;
+void openAp(uint32_t now) {
+  if (ap) return;
+  apStart();
+  apUntil = (now + AP_OPEN_MS) | 1;
 }
 
-void sendJson(int code, const String& body) {
-  server.sendHeader("Access-Control-Allow-Origin", "*");
-  server.send(code, "application/json", body);
-}
-
-// POST /update: JSON der Claude-Code-Statuszeile
-void handleUpdate() {
-  const String& body = server.arg("plain");
-  if (!body.length()) { sendJson(400, "{\"ok\":false,\"error\":\"leer\"}"); return; }
-  String err;
-  if (!usage::parse(body.c_str(), body.length(), err)) {
-    sendJson(400, "{\"ok\":false,\"error\":\"" + err + "\"}");
+void joinNext(uint32_t now) {
+  since = now;
+  if (orderPos >= orderCount) {            // keins erreichbar: Setup-WLAN auf, später neu versuchen
+    if (!ap) logbook::add("Kein gespeichertes WLAN erreichbar");
+    WiFi.disconnect();
+    state   = State::Idle;
+    apUntil = 0;
+    apStart();
     return;
   }
-  sendJson(200, "{\"ok\":true}");
+  const Net& n = nets[order[orderPos++]];
+  state = State::Join;
+  logbook::add("Verbinde mit \"%s\"", n.ssid.c_str());
+  WiFi.begin(n.ssid.c_str(), n.pass.length() ? n.pass.c_str() : nullptr);
 }
 
-void handleScan() {
-  const int n = WiFi.scanNetworks();
-  String s = "[";
+// Stärkstes Netz zuerst; nicht gefundene (versteckte) zuletzt
+void sortNets() {
+  int rssi[MAX_NETS];
+  orderCount = netCount;
+  orderPos   = 0;
+  for (int i = 0; i < netCount; i++) {
+    rssi[i] = -1000;
+    for (int k = 0; k < resultCount; k++)
+      if (results[k].ssid == nets[i].ssid) rssi[i] = max(rssi[i], results[k].rssi);
+    int j = i;
+    for (; j > 0 && rssi[order[j - 1]] < rssi[i]; j--) order[j] = order[j - 1];
+    order[j] = i;
+  }
+}
+
+void pollScan(uint32_t now) {
+  if (!scanRunning) return;
+  const int n = WiFi.scanComplete();
+  if (n == WIFI_SCAN_RUNNING) return;
+  scanRunning = false;
+  resultCount = 0;
   for (int i = 0; i < n; i++) {
-    String name = WiFi.SSID(i);
-    if (!name.length() || s.indexOf("\"" + name + "\"") >= 0) continue;
-    name.replace("\\", "\\\\");
-    name.replace("\"", "\\\"");
-    if (s.length() > 1) s += ",";
-    s += "{\"ssid\":\"" + name + "\",\"rssi\":" + WiFi.RSSI(i) + "}";
+    const String s = WiFi.SSID(i);
+    if (!s.length()) continue;
+    int k = 0;
+    while (k < resultCount && results[k].ssid != s) k++;     // Repeater: nur das stärkste Signal
+    if (k == MAX_FOUND) continue;
+    if (k == resultCount) results[resultCount++] = {s, WiFi.RSSI(i), WiFi.encryptionType(i) == WIFI_AUTH_OPEN};
+    else if (WiFi.RSSI(i) > results[k].rssi) results[k].rssi = WiFi.RSSI(i);
   }
   WiFi.scanDelete();
-  sendJson(200, s + "]");
+  if (state == State::Scan) { sortNets(); joinNext(now); }
+}
+void startName() {
+  MDNS.begin(hostName.c_str());
+  MDNS.addService("http", "tcp", 80);
 }
 
-void handleWifi() {
-  const String s = server.arg("ssid"), p = server.arg("pass");
-  if (!s.length() || s.length() > 32 || (p.length() && (p.length() < 8 || p.length() > 63))) {
-    sendJson(400, "{\"ok\":false,\"error\":\"Name 1-32 Zeichen, Passwort leer oder 8-63 Zeichen\"}");
-    return;
-  }
-  ssid = s;
-  pass = p;
-  saveCreds();
-  sendJson(200, "{\"ok\":true}");
-  join(millis());
-  // Setup-WLAN noch eine Minute offen lassen, damit die Seite die neue Adresse zeigen kann
-  if (ap) apUntil = (millis() + 60000) | 1;
-}
-
-void handleNetInfo() {
-  const ui::NetView v = view();
-  String s = "{\"online\":";
-  s += v.online ? "true" : "false";
-  s += ",\"ssid\":\"" + v.ssid + "\",\"ip\":\"" + v.ip + "\",\"host\":\"" + v.host + "\",\"version\":\"" FIRMWARE_VERSION "\"}";
-  sendJson(200, s);
-}
-
-void handleRoot() { server.send_P(200, "text/html; charset=utf-8", PAGE_HTML); }
-
-// Im Setup-WLAN: alle fremden Adressen auf die Seite leiten, damit das Handy sie von selbst öffnet
-void handleNotFound() {
-  if (ap) {
-    server.sendHeader("Location", "http://" + WiFi.softAPIP().toString() + "/");
-    server.send(302, "text/plain", "");
-  } else {
-    server.send(404, "text/plain", "nicht gefunden");
-  }
+// WLAN-Zustand für das Display (Kopfzeile, Einrichtung, WLAN-Info)
+void updateInfo(uint32_t now) {
+  static uint32_t last = 0;
+  if (now - last < 300) return;
+  last = now;
+  cu::Net n;
+  n.online = online();
+  n.ap = ap;
+  strlcpy(n.ssid, (n.online ? WiFi.SSID() : (netCount ? nets[0].ssid : String())).c_str(), sizeof(n.ssid));
+  strlcpy(n.ip, WiFi.localIP().toString().c_str(), sizeof(n.ip));
+  strlcpy(n.host, hostName.c_str(), sizeof(n.host));
+  strlcpy(n.apName, AP_NAME, sizeof(n.apName));
+  strlcpy(n.apPass, apPassword.c_str(), sizeof(n.apPass));
+  strlcpy(n.apIp, WiFi.softAPIP().toString().c_str(), sizeof(n.apIp));
+  app::Lock lock;
+  app::meter().setNet(n);
 }
 }  // namespace
 
-void begin() {
-  loadCreds();
-  WiFi.persistent(false);
-  WiFi.setHostname(HOST_NAME);
-  WiFi.mode(WIFI_STA);
-  configTzTime(TZ_INFO, NTP_1, NTP_2);
-
-  server.on("/", HTTP_GET, handleRoot);
-  server.on("/update", HTTP_POST, handleUpdate);
-  server.on("/api/state", HTTP_GET, [] { sendJson(200, usage::toJson()); });
-  server.on("/api/net", HTTP_GET, handleNetInfo);
-  server.on("/api/scan", HTTP_GET, handleScan);
-  server.on("/api/wifi", HTTP_POST, handleWifi);
-  server.onNotFound(handleNotFound);
-  server.begin();
-
-  if (ssid.length()) join(millis());
-  else apStart(0);
+void startScan() {
+  if (scanRunning || state == State::Join) return;           // beim Verbinden sucht der Chip nicht
+  WiFi.scanDelete();
+  WiFi.scanNetworks(true);
+  scanRunning = true;
 }
 
-void openSetup() { apStart((millis() + AP_OPEN_MS) | 1); }
+void reconnect() {
+  const uint32_t now = millis();
+  if (!netCount) { WiFi.disconnect(); state = State::Idle; apUntil = 0; apStart(); return; }
+  WiFi.disconnect();
+  state = State::Scan;
+  since = now;
+  startScan();
+}
+
+void begin(const String& host) {
+  hostName = host;
+  load();
+  WiFi.persistent(false);
+  WiFi.setAutoReconnect(false);
+  WiFi.setHostname(hostName.c_str());
+  WiFi.mode(WIFI_STA);
+  startName();
+  reconnect();
+}
+
+void setHost(const String& host) {
+  hostName = host;
+  WiFi.setHostname(hostName.c_str());       // im Router ab der nächsten Verbindung
+  MDNS.end();
+  startName();
+  logbook::add("Name im Netz: %s.local", hostName.c_str());
+}
 
 void loop(uint32_t now) {
   if (ap) dns.processNextRequest();
-  server.handleClient();
+  if (apWanted.exchange(false)) openAp(now);
+  pollScan(now);
+  updateInfo(now);
 
-  const bool online = WiFi.status() == WL_CONNECTED;
-  if (online && !wasOnline) {
-    joining = false;
-    Serial.printf("Verbunden: http://%s.local, http://%s\n", HOST_NAME, WiFi.localIP().toString().c_str());
-    MDNS.end();
-    MDNS.begin(HOST_NAME);
-    MDNS.addService("http", "tcp", 80);
+  const bool connected = WiFi.status() == WL_CONNECTED;
+  switch (state) {
+    case State::Join:
+      if (connected) {
+        state = State::Online;
+        since = now;
+        logbook::add("Verbunden: http://%s.local, http://%s", hostName.c_str(), WiFi.localIP().toString().c_str());
+        // Noch kurz offen lassen, damit die Seite im Setup-WLAN die neue Adresse zeigen kann
+        if (ap) apUntil = (now + AP_LINGER_MS) | 1;
+      } else if (now - since > JOIN_MS) {
+        joinNext(now);
+      }
+      break;
+    case State::Online:
+      if (connected) since = now;
+      else if (now - since > LOST_MS) { logbook::add("WLAN verloren"); reconnect(); }
+      break;
+    case State::Idle:                     // Setup-WLAN: nicht stören, solange jemand verbunden ist
+      if (netCount && now - since > RETRY_MS && !WiFi.softAPgetStationNum()) reconnect();
+      break;
+    case State::Scan:
+      if (!scanRunning) startScan();
+      break;
   }
-  wasOnline = online;
-
-  if (!online) {
-    if (joining && now - joinStart > JOIN_MS) {       // klappt nicht: Setup-WLAN auf, später neu
-      joining = false;
-      joinStart = now;
-      if (!ap) apStart(0);
-    } else if (!joining && ssid.length() && now - joinStart > RETRY_MS && !WiFi.softAPgetStationNum()) {
-      join(now);
-    }
+  if (ap && apUntil && int32_t(now - apUntil) >= 0) {
+    if (state == State::Online) apStop();
+    apUntil = 0;
   }
-  // Setup-WLAN schließen, sobald das Heimnetz steht und die Frist um ist
-  if (ap && online && (apUntil == 0 || int32_t(now - apUntil) >= 0) && !WiFi.softAPgetStationNum()) apStop();
-  if (ap && apUntil && int32_t(now - apUntil) >= 0 && !online) apUntil = 0;   // offen lassen
 }
 
-ui::NetView view() {
-  ui::NetView v;
-  v.online = WiFi.status() == WL_CONNECTED;
-  v.ap = ap;
-  v.ssid = ssid;
-  v.ip = WiFi.localIP().toString();
-  v.host = HOST_NAME;
-  v.apName = AP_NAME;
-  v.apIp = WiFi.softAPIP().toString();
-  return v;
+bool online() { return state == State::Online && WiFi.status() == WL_CONNECTED; }
+bool apOn()   { return ap; }
+
+String apPass() { return apPassword; }
+bool setApPass(const String& pw) {
+  if (pw.length() && (pw.length() < 8 || pw.length() > 63)) return false;
+  apPassword = pw;                        // gilt ab dem nächsten Öffnen, sonst flöge man jetzt hinaus
+  save();
+  return true;
 }
+
+void requestAp() { apWanted = true; }
+
+int    count() { return netCount; }
+String ssid(int i) { return nets[i].ssid; }
+
+bool validNet(const String& s, const String& pw) {
+  return s.length() >= 1 && s.length() <= 32 && (!pw.length() || (pw.length() >= 8 && pw.length() <= 63));
+}
+
+bool add(const String& s, const String& pw) {
+  int i = find(s);
+  if (i < 0) {
+    if (netCount == MAX_NETS) return false;
+    i = netCount++;
+  }
+  nets[i] = {s, pw};
+  save();
+  return true;
+}
+
+bool remove(const String& s) {
+  const int i = find(s);
+  if (i < 0) return false;
+  for (int j = i; j + 1 < netCount; j++) nets[j] = nets[j + 1];
+  nets[--netCount] = Net();
+  save();
+  return true;
+}
+
+bool         scanning()   { return scanRunning; }
+int          foundCount() { return resultCount; }
+const Found& found(int i) { return results[i]; }
 }  // namespace net
