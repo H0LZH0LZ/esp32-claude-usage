@@ -5,6 +5,8 @@ Zeigt den Verbrauch von Claude (Limits in Prozent) auf dem LILYGO T-Display-S3.
 **Stand (2026-12-26):** Projekt gerade begonnen, noch nicht am Board getestet. Diesen Stand nach jedem Schritt aktualisieren.
 
 ## Dieses Projekt
+- Wie Firmware, Projektseite, Demo und READMEs gebaut werden sollen, steht im Bauplan [`STARTAUFTRAG.md`](STARTAUFTRAG.md).
+  Spätere Entscheidungen hier gehen vor.
 - Zugangsdaten und Token von Claude kommen nie ins Repository, nie auf die Projektseite und nie ins Protokoll.
 - Demo, Tests und Bilder arbeiten mit erfundenen Werten.
 - Entscheidungen, Aufbau und Datenquelle hier festhalten, sobald sie feststehen.
