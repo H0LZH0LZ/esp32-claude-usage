@@ -10,6 +10,7 @@
 #include "feed.h"
 #include "log.h"
 #include "net.h"
+#include "plan.h"
 
 namespace fetch {
 namespace {
@@ -79,7 +80,8 @@ void poll() {
   }
   tok = String();
 
-  int64_t next = now() + FETCH_EVERY_S;
+  bool ok = false;
+  if (code != 200) misses++;
   if (code == 200) {
     cu::Data d;
     String err;
@@ -92,25 +94,21 @@ void poll() {
       app::data(d);
       app::meter().setFetch(cu::Fetch::Ok);
       misses = 0;
+      ok = true;
     } else {
       logbook::add("Abfrage: Antwort nicht verstanden (%s)", err.c_str());
       show(cu::Fetch::Error);
       misses++;
     }
-  } else if (code == 401 || code == 403) {
-    logbook::add("Abfrage: Token abgelehnt (HTTP %d)", code);
+  }
+  const int64_t next = plan::next(code, retryAfter.toInt(), misses, now());
+  if (code == 401 || code == 403) {
+    logbook::add("Abfrage: Token abgelehnt (HTTP %d)", code);   // ein neues Token fragt sofort
     show(cu::Fetch::Rejected);
-    next = now() + 60 * 60;          // erst nach einer Stunde wieder, ein neues Token fragt sofort
-    misses++;
   } else if (code == 429) {
-    const long wait = retryAfter.toInt() > 0 ? retryAfter.toInt() : 10 * 60;
-    next = now() + wait;
-    logbook::add("Abfrage: Server bittet um Pause (%ld s)", wait);
+    logbook::add("Abfrage: Server bittet um Pause (%ld s)", long(next - now()));
     show(cu::Fetch::Throttled, next);
-    misses++;
-  } else {
-    misses++;
-    next = now() + 60 * (misses < 3 ? 10 * misses : 30);   // 10, 20, dann 30 min
+  } else if (code != 200) {
     if (code < 0) logbook::add("Abfrage: keine Verbindung (%s)", HTTPClient::errorToString(code).c_str());
     else logbook::add("Abfrage: HTTP %d", code);
     show(code < 0 ? cu::Fetch::Offline : cu::Fetch::Error);
@@ -118,7 +116,7 @@ void poll() {
   Guard g;
   st.code = code;
   st.last = now();
-  if (code == 200) st.lastOk = st.last;
+  if (ok) st.lastOk = st.last;
   st.next = next;
 }
 
@@ -128,18 +126,16 @@ void task(void*) {
     if (!net::online() || !timeKnown()) continue;
     bool has;
     int64_t next, last;
+    int code;
     {
       Guard g;
       has = token.length() > 0;
       next = st.next;
       last = st.last;
+      code = st.code;
     }
     if (!has) continue;
-    const int64_t t = now();
-    const bool asked = wanted.load() && t - last >= FETCH_MIN_S;
-    // Kommen gerade Werte vom PC, nicht doppelt fragen
-    const bool pcFresh = pcAt.load() && t - pcAt.load() < PC_QUIET_S;
-    if (asked || (!pcFresh && t >= next)) {
+    if (plan::due(now(), last, next, code, wanted.load(), pcAt.load())) {
       wanted = false;
       poll();
     }

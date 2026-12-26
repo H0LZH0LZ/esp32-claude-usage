@@ -7,6 +7,11 @@ out="$(mktemp -d)"; trap 'rm -rf "$out"' EXIT
   -o "$out/test" tests/test_usage.cpp src/usage/*.cpp
 "$out/test"
 
+# Zeitplan der eigenen Abfrage
+"${CXX:-g++}" -std=c++17 -O1 -g -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover \
+  -o "$out/plan" tests/test_plan.cpp
+"$out/plan"
+
 # Lesen der Werte mit ArduinoJson, sofern PlatformIO die Bibliothek schon geladen hat
 aj="$(ls -d .pio/libdeps/*/ArduinoJson/src 2>/dev/null | head -1 || true)"
 if [ -n "$aj" ]; then
