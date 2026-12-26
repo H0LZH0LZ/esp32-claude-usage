@@ -166,7 +166,7 @@ bool extract(const String& text, String& tok, int64_t& exp) {
 void begin() {
   mutex = xSemaphoreCreateMutex();
   Preferences p;
-  p.begin("cu-token", true);
+  p.begin("cu-token");          // schreibend: legt den Bereich beim ersten Start an, sonst meldet NVS einen Fehler
   token = p.getString("t", "");
   expires = p.getLong64("e", 0);
   p.end();

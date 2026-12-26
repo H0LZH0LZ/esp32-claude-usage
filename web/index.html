@@ -168,7 +168,7 @@ button.danger{background:var(--card2);color:var(--err);border-color:var(--err)}
 <pre class="code" id="pcJson"></pre>
 <label data-i="pc4">3. Adresse dieses Boards, falls .local nicht klappt:</label>
 <pre class="code" id="pcUrl"></pre>
-<small data-i="h_pc2">Hast du schon eine Statuszeile, trage ihren Befehl in <code>CLAUDE_USAGE_NEXT</code> ein; sie läuft dann unverändert weiter. Kommen Werte vom PC, fragt das Board 5 Minuten lang nicht selbst.</small>
+<small data-i="h_pc2">Hast du schon eine Statuszeile, trage ihren Befehl in <code>CLAUDE_USAGE_NEXT</code> ein; sie läuft dann unverändert weiter. Kommen Werte vom PC, fragt das Board 5 Minuten lang nicht selbst. Geschickt werden nur Modell, Kontext, Kosten und Limits (braucht <code>jq</code> oder <code>python3</code>).</small>
 </section>
 
 <h2 id="s_show" data-i="s_show">Anzeige</h2>
@@ -261,7 +261,7 @@ fetch:'Fetch now',tokdel:'Delete token',h_fetch:'The board asks every 10 minutes
 ex:'Test values',ex0:'Low',ex1:'Almost full',ex2:'Limit',h_ex:'The display marks them EXAMPLE until real values arrive.',
 h_pc1:'Claude Code runs its status line after every answer. The script <code>statusline.sh</code> (Windows: <code>statusline.ps1</code>) from the project\'s <code>pc/</code> folder shows it as usual and sends the values to this board. The board then also knows model, context and cost.',
 pc2:'1. Save the script, e.g. as ~/.claude/statusline.sh',pc3:'2. Add to ~/.claude/settings.json:',pc4:'3. Address of this board, if .local does not work:',
-h_pc2:'Already have a status line? Put its command in <code>CLAUDE_USAGE_NEXT</code>; it keeps working unchanged. While values come from the PC, the board does not ask by itself for 5 minutes.',
+h_pc2:'Already have a status line? Put its command in <code>CLAUDE_USAGE_NEXT</code>; it keeps working unchanged. While values come from the PC, the board does not ask by itself for 5 minutes. Only model, context, cost and limits are sent (needs <code>jq</code> or <code>python3</code>).',
 remain:'Show percent as',re0:'used',re1:'left',lang:'Language on the display',rot:'Turn the display by 180°',
 bright:'Brightness',night:'Dim at night',nfrom:'From',nto:'To',nbright:'Brightness at night',
 tz:'Time zone',h_tz:'Daylight saving time changes by itself.',ntp:'Time server (NTP)',phone:'Take the time from this device',h_phone:'Only needed while the board has no time from the internet yet.',

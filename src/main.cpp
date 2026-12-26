@@ -82,7 +82,7 @@ static void saveData(uint32_t now) {
 static void loadData() {
   cu::Data d;
   Preferences p;
-  p.begin("cu-data", true);
+  p.begin("cu-data");          // schreibend, siehe fetch::begin
   const bool ok = p.getBytes("s", &d.session, sizeof(d.session)) == sizeof(d.session) &&
                   p.getBytes("w", &d.week, sizeof(d.week)) == sizeof(d.week);
   p.getString("m", d.model, sizeof(d.model));
