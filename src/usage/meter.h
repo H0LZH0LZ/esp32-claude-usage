@@ -31,7 +31,7 @@ struct Data {
 
 struct Net {
   bool online = false, ap = false;
-  char ssid[33] = "", ip[16] = "", host[33] = "";        // Heimnetz
+  char ssid[33] = "", ip[16] = "", host[40] = "";        // Heimnetz
   char apName[24] = "", apPass[64] = "", apIp[16] = "";  // Setup-WLAN
 };
 

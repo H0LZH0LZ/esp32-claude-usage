@@ -1,12 +1,12 @@
 #include "net.h"
 #include <DNSServer.h>
-#include <ESPmDNS.h>
 #include <Preferences.h>
 #include <WiFi.h>
 #include <atomic>
 #include "app.h"
 #include "config.h"
 #include "log.h"
+#include "names.h"
 
 namespace net {
 namespace {
@@ -26,7 +26,6 @@ State     state = State::Idle;
 int       order[MAX_NETS], orderCount = 0, orderPos = 0;
 uint32_t  since = 0, apUntil = 0;   // apUntil 0 = Setup-WLAN bleibt offen
 DNSServer dns;
-String    hostName;
 std::atomic<bool> apWanted{false};
 
 void save() {
@@ -132,11 +131,6 @@ void pollScan(uint32_t now) {
   WiFi.scanDelete();
   if (state == State::Scan) { sortNets(); joinNext(now); }
 }
-void startName() {
-  MDNS.begin(hostName.c_str());
-  MDNS.addService("http", "tcp", 80);
-}
-
 // WLAN-Zustand für das Display (Kopfzeile, Einrichtung, WLAN-Info)
 void updateInfo(uint32_t now) {
   static uint32_t last = 0;
@@ -147,7 +141,7 @@ void updateInfo(uint32_t now) {
   n.ap = ap;
   strlcpy(n.ssid, (n.online ? WiFi.SSID() : (netCount ? nets[0].ssid : String())).c_str(), sizeof(n.ssid));
   strlcpy(n.ip, WiFi.localIP().toString().c_str(), sizeof(n.ip));
-  strlcpy(n.host, hostName.c_str(), sizeof(n.host));
+  strlcpy(n.host, names::host().c_str(), sizeof(n.host));
   strlcpy(n.apName, AP_NAME, sizeof(n.apName));
   strlcpy(n.apPass, apPassword.c_str(), sizeof(n.apPass));
   strlcpy(n.apIp, WiFi.softAPIP().toString().c_str(), sizeof(n.apIp));
@@ -173,22 +167,12 @@ void reconnect() {
 }
 
 void begin(const String& host) {
-  hostName = host;
   load();
   WiFi.persistent(false);
   WiFi.setAutoReconnect(false);
-  WiFi.setHostname(hostName.c_str());
+  names::begin(host.c_str());
   WiFi.mode(WIFI_STA);
-  startName();
   reconnect();
-}
-
-void setHost(const String& host) {
-  hostName = host;
-  WiFi.setHostname(hostName.c_str());       // im Router ab der nächsten Verbindung
-  MDNS.end();
-  startName();
-  logbook::add("Name im Netz: %s.local", hostName.c_str());
 }
 
 void loop(uint32_t now) {
@@ -203,7 +187,7 @@ void loop(uint32_t now) {
       if (connected) {
         state = State::Online;
         since = now;
-        logbook::add("Verbunden: http://%s.local, http://%s", hostName.c_str(), WiFi.localIP().toString().c_str());
+        logbook::add("Verbunden: http://%s.local, http://%s", names::host().c_str(), WiFi.localIP().toString().c_str());
         // Noch kurz offen lassen, damit die Seite im Setup-WLAN die neue Adresse zeigen kann
         if (ap) apUntil = (now + AP_LINGER_MS) | 1;
       } else if (now - since > JOIN_MS) {

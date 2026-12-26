@@ -84,7 +84,7 @@ Claude Code runs its [status line](https://code.claude.com/docs/en/statusline) a
 
 ### Settings in the browser
 
-In your home network at `http://claude-usage.local`, in the setup Wi-Fi at `http://192.168.4.1`. Without a board you can try everything in the [demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=en).
+In your home network at `http://claude-usage.local`, in the setup Wi-Fi at `http://192.168.4.1`. Without a board you can try everything in the [demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=en). Several boards on the same network number themselves: the first is called `claude-usage-1.local`, the second `claude-usage-2.local`. The first one also answers to `claude-usage.local`.
 
 | Setting | Meaning | Default |
 |---|---|---|

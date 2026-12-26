@@ -7,6 +7,7 @@
 #include "usage/samples.h"
 #include "config.h"
 #include "log.h"
+#include "names.h"
 #include "net.h"
 #include "timezones.h"
 #include "webpage.h"
@@ -135,7 +136,7 @@ void sendStatus() {
   }
   const fetch::Status f = fetch::status();
   const uint32_t sync = app::lastSync();
-  String j = String("{\"online\":") + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
+  String j = "{" + names::json() + ",\"online\":" + (on ? 1 : 0) + ",\"ssid\":" + quote(on ? WiFi.SSID() : String()) +
              ",\"ip\":\"" + (on ? WiFi.localIP().toString() : String()) + "\",\"rssi\":" + (on ? WiFi.RSSI() : 0) +
              ",\"ap\":" + (net::apOn() ? 1 : 0) + ",\"appass\":" + (net::apPass().length() ? 1 : 0) +
              ",\"fps\":" + String(fps, 1) + ",\"heap\":" + ESP.getFreeHeap() / 1024 + ",\"psram\":" + ESP.getFreePsram() / 1024 +

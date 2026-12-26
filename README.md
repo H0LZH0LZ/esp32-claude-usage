@@ -84,7 +84,7 @@ Claude Code ruft nach jeder Antwort seine [Statuszeile](https://code.claude.com/
 
 ### Einstellungen im Browser
 
-Im Heimnetz unter `http://claude-usage.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de) ausprobieren.
+Im Heimnetz unter `http://claude-usage.local`, im Setup-WLAN unter `http://192.168.4.1`. Ohne Board kannst du alles in der [Demo](https://h0lzh0lz.github.io/esp32-claude-usage/demo/?lang=de) ausprobieren. Mehrere Boards im selben Netz nummerieren sich selbst: Das erste heißt `claude-usage-1.local`, das zweite `claude-usage-2.local`. Auf `claude-usage.local` hört das erste.
 
 | Einstellung | Bedeutung | Standard |
 |---|---|---|
