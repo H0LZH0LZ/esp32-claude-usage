@@ -575,6 +575,7 @@ pio run -t upload</code></pre>
 <footer class="copy">© Christian Holz</footer>
 
 <script type="module" src="ewt/install-button.js"></script>
+<script src="demo/tasten.js"></script>
 <script src="usage.js"></script>
 <script>
 (function () {
@@ -873,6 +874,11 @@ window.addEventListener('afterprint', function () {
   $$('.shows canvas').forEach(function (cv) {
     var v = new UsageView(cv);
     views.push(v);
+    // Tasten am gezeichneten Board wirken wie am Gerät
+    if (window.boardKeys) {
+      boardKeys(cv, { boot: function (long) { v.press('boot', long); }, key: function (long) { v.press('key', long); },
+        text: { boot: ['WLAN-Info', 'Wi-Fi info'], key: ['Helligkeit', 'brightness'] } });
+    }
     v.ready.then(function () {
       v.set('bright', 100); v.set('lang', lang() === 'en' ? 1 : 0);
       var s = +cv.getAttribute('data-scene');

@@ -394,7 +394,7 @@ void Meter::drawInfo(Canvas& c) const {
     n++;
   };
   if (net_.online) {
-    row(e ? "Home network" : "Heimnetz", "%s", net_.ssid);
+    row(e ? "Network" : "Heimnetz", "%s", net_.ssid);
     row(e ? "Address" : "Adresse", "%s.local", net_.host);
     row("IP", "%s", net_.ip);
   }
