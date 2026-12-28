@@ -157,7 +157,9 @@ Das neue Projekt bleibt trotzdem **eigenständig**: Übernommener Code wird hine
 ```
 
 - In `platformio.ini` gehört `extra_scripts = post:tools/pio_version.py`, in GitHub Actions `fetch-depth: 0` beim Checkout.
-- `tools/version.py` zählt die letzte Stelle mit jedem Commit an Code oder Webseite selbst hoch. **Nicht von Hand erhöhen.**
+- **Vorne:** `0` = noch nie am Board getestet. Nach dem Test `1` = eigenes Projekt oder `2` = baut auf einem fremden Projekt auf. Umstellen nur, wenn der Nutzer den Test bestätigt hat, die beiden anderen Stellen bleiben dabei. Die Zahl fällt nie zurück, auch wenn später Ungetestetes dazukommt. **Dieses Projekt: `0`, nach dem Test `1`** (eigenes Projekt).
+- **Mitte:** größere Änderung, also etwas Neues, das man bemerkt (neuer Stil, neue Ansicht, neue Einstellung). Dafür in der Grundversion `FIRMWARE_VERSION` in `src/config.h` die mittlere Stelle um eins erhöhen und die letzte auf `0` setzen. Mehrere Neuerungen, die zusammen hochgeladen werden, zählen einmal.
+- **Hinten:** kleinere Änderung (Fehler, Aussehen, Texte). `tools/version.py` zählt sie mit jedem Commit an Code oder Webseite selbst hoch. **Nicht von Hand erhöhen.**
+- Im Zweifel ist es eine kleinere Änderung.
 - Firmware, Installer (`manifest.json`) und Projektseite zeigen dieselbe Nummer, das Bauskript holt sie mit `python3 tools/version.py`.
-- Nur für größere Schritte die Grundversion setzen, letzte Stelle dabei `0` (neue Funktion: `0.2.0`, großer Umbau: `2.0.0`).
 - Commits des automatischen Baus enthalten „neu gebaut“ und zählen nicht. Diese Worte sonst in keiner Commit-Nachricht verwenden.

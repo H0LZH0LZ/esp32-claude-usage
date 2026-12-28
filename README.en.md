@@ -186,7 +186,7 @@ node tools/make_schnellstart.js # quick start PDFs (needs Playwright)
 
 ### Version
 
-The last digit counts by itself: every commit that changes code or the web pages raises it by one, pure text and doc changes do not. For a bigger step set the base version `FIRMWARE_VERSION` in `src/config.h` by hand, for example to `0.2.0`. `python3 tools/version.py` shows the current number.
+The first digit shows the status: `0` not yet tested on the board, `1` tested, `2` tested and based on someone else’s project. The middle one counts larger changes, the last one smaller ones. It counts by itself: every commit that changes code or the web pages raises it by one, pure text and doc changes do not. For a larger change, set the base version `FIRMWARE_VERSION` in `src/config.h` by hand, for example to `0.2.0`. `python3 tools/version.py` shows the current number.
 
 ## Origin and licenses
 
