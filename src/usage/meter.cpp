@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include "../config.h"
 #include "fonts.h"
 
 namespace cu {
@@ -405,6 +406,7 @@ void Meter::drawInfo(Canvas& c) const {
   }
   if (!n) row("WLAN", "%s", e ? "connecting …" : "verbinde …");
   capCenter(c, FONT_L, 12, e ? "Wi-Fi info" : "WLAN-Info", ACC);
+  capRight(c, FONT_S, W - 14, 14, "v" FIRMWARE_VERSION, MUTE);
   const int rowH = 22, top = 46 + (6 - n) * rowH / 2;
   for (int i = 0; i < n; i++) {
     capText(c, FONT_M, 20, top + i * rowH, l[i].label, MUTE);
